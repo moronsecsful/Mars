@@ -1,2925 +1,1134 @@
+
 <!DOCTYPE html>
-
 <html lang="ru">
-
 <head>
-
 <meta charset="UTF-8">
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080611">
-
 <title>Mars Wishes</title>
 
-<script src="https://telegram.org/js/telegram-web-app.js?65"></script>
-
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
 
 <style>
-
-* { box-sizing: border-box; }
-
-:root {
-
-  color-scheme: dark;
-
-  --bg: #080611;
-
-  --panel: rgba(20,15,31,.88);
-
-  --accent: #ff6335;
-
-  --gold: #ffb55c;
-
-  --text: #f7f2ff;
-
-  --muted: #aaa1b9;
-
-  --border: rgba(255,255,255,.13);
-
+*{box-sizing:border-box}
+:root{
+  color-scheme:dark;
+  --bg:#080611;
+  --gold:#ffc477;
+  --orange:#ff6538;
+  --text:#fff4e8;
+  --muted:#aaa1b9;
+  --border:rgba(255,200,150,.17);
 }
-
-body {
-
-  margin: 0;
-
-  background: var(--bg);
-
-  color: var(--text);
-
-  font-family: system-ui, -apple-system, sans-serif;
-
-  min-height: 100vh;
-
+body{
+  margin:0;
+  min-height:100vh;
+  background:var(--bg);
+  color:var(--text);
+  font-family:system-ui,-apple-system,sans-serif;
 }
-
-button, input, textarea { font: inherit; }
-
-button {
-
-  cursor: pointer;
-
-  color: var(--text);
-
-}
-
-button:disabled {
-
-  opacity: .4;
-
-  cursor: not-allowed;
-
-}
-
-a, .link {
-
-  color: var(--gold);
-
-  text-decoration: underline;
-
-  cursor: pointer;
-
-}
-
-#stars {
-
-  position: fixed;
-
-  inset: 0;
-
-  pointer-events: none;
-
-  z-index: -1;
-
+button,input,textarea{font:inherit}
+button{cursor:pointer;color:inherit}
+button:disabled{opacity:.45;cursor:not-allowed}
+[hidden]{display:none!important}
+#stars{
+  position:fixed;inset:0;pointer-events:none;z-index:-1;
   background:
-
-    radial-gradient(ellipse at 50% 25%, #291225, transparent 55%),
-
-    radial-gradient(ellipse at 20% 90%, #11152c, transparent 60%),
-
+    radial-gradient(ellipse at 50% 18%,#512019 0%,transparent 42%),
+    radial-gradient(ellipse at 10% 70%,#21152e,transparent 55%),
+    radial-gradient(ellipse at 90% 90%,#111a35,transparent 55%),
     #080611;
-
 }
-
-#stars::after {
-
-  content: "";
-
-  position: absolute;
-
-  inset: 0;
-
+#stars:after{
+  content:"";position:absolute;inset:0;
   background-image:
-
-    radial-gradient(1px 1px at 20px 30px, white, transparent),
-
-    radial-gradient(1px 1px at 80px 90px, #c5b7e8, transparent),
-
-    radial-gradient(2px 2px at 140px 60px, #aaaaff, transparent);
-
-  background-size: 173px 157px, 227px 193px, 311px 263px;
-
-  opacity: .65;
-
+    radial-gradient(1px 1px at 20px 30px,#fff,transparent),
+    radial-gradient(1px 1px at 80px 90px,#c5b7e8,transparent),
+    radial-gradient(2px 2px at 140px 60px,#aaaaff,transparent);
+  background-size:173px 157px,227px 193px,311px 263px;
+  animation:twinkle 5s ease-in-out infinite alternate;
 }
-
-main {
-
-  width: min(100%, 560px);
-
-  margin: auto;
-
-  padding: 12px 16px 16px;
-
+@keyframes twinkle{from{opacity:.3}to{opacity:.85}}
+main{width:min(100%,560px);margin:auto;padding:12px 16px 20px}
+header{text-align:center;padding:22px 0 0}
+header h1{
+  margin:0;font-size:clamp(26px,7vw,40px);
+  letter-spacing:.12em;font-weight:850;
+  background:linear-gradient(110deg,#b87338,#fff0c8,#ffb965,#fff1d7);
+  background-clip:text;-webkit-background-clip:text;color:transparent;
 }
-
-header {
-
-  text-align: center;
-
-  padding: 34px 0 0;
-
+header p{margin:5px 0;color:var(--muted);font-size:14px}
+#planetArea{
+  position:relative;width:100%;height:clamp(220px,58vw,320px);
+  overflow:hidden;isolation:isolate;
 }
-
-header h1 {
-
-  margin: 0;
-
-  font-size: clamp(24px, 6vw, 36px);
-
-  letter-spacing: .12em;
-
-  color: #ffe2ca;
-
+#glow{
+  position:absolute;top:50%;left:50%;width:85%;max-width:330px;
+  aspect-ratio:1;transform:translate(-50%,-50%);
+  border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,transparent 28%,#ff9c4b33 43%,#ff4d1c55 52%,#a5261822 63%,transparent 75%);
+  filter:blur(7px);
 }
-
-header p {
-
-  color: var(--muted);
-
-  margin: 4px 0;
-
-  font-size: 14px;
-
-}
-
-#planetArea {
-
-  position: relative;
-
-  width: 100%;
-
-  height: clamp(210px, 58vw, 320px);
-
-  overflow: hidden;
-
-  isolation: isolate;
-
-}
-
-#planetCanvas {
-
-  position: absolute;
-
-  inset: 0;
-
-  width: 100%;
-
-  height: 100%;
-
-  z-index: 2;
-
-}
-
-#planetCanvas canvas {
-
-  display: block;
-
-  width: 100%;
-
-  height: 100%;
-
-}
-
-#glow {
-
-  position: absolute;
-
-  top: 50%;
-
-  left: 50%;
-
-  width: 80%;
-
-  max-width: 310px;
-
-  aspect-ratio: 1;
-
-  transform: translate(-50%,-50%);
-
-  border-radius: 50%;
-
-  background: radial-gradient(circle,
-
-    transparent 35%, #ff420050 49%,
-
-    #ff390024 57%, transparent 72%);
-
-  opacity: .6;
-
-  transition: opacity 1s, filter 1s;
-
-  pointer-events: none;
-
-}
-
-#fallback {
-
-  position: absolute;
-
-  top: 50%;
-
-  left: 50%;
-
-  width: min(62%, 240px);
-
-  aspect-ratio: 1;
-
-  transform: translate(-50%,-50%);
-
-  border-radius: 50%;
-
+#fallback{
+  position:absolute;top:50%;left:50%;width:min(62%,240px);
+  aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
   background:
-
-    radial-gradient(circle at 28% 25%, #ffb16a, transparent 45%),
-
-    radial-gradient(circle at 65% 65%, #873321, transparent 35%),
-
-    radial-gradient(circle at 30% 40%, #ce6139, #682115 70%, #210a0a);
-
-  box-shadow: 0 0 45px #ff542b88, inset -20px -15px 35px #210a0a;
-
+    radial-gradient(circle at 28% 25%,#ffb16a,transparent 45%),
+    radial-gradient(circle at 65% 65%,#873321,transparent 35%),
+    radial-gradient(circle at 30% 40%,#ce6139,#682115 70%,#210a0a);
+  box-shadow:0 0 45px #ff542b88,inset -20px -15px 35px #210a0a;
 }
-
-.panel {
-
-  padding: 16px;
-
-  background: var(--panel);
-
-  border: 1px solid var(--border);
-
-  border-radius: 18px;
-
-  backdrop-filter: blur(14px);
-
+#planetCanvas,#flash,#dust{position:absolute;inset:0;width:100%;height:100%}
+#planetCanvas{z-index:2;filter:drop-shadow(0 0 12px #ff5d2933)}
+#planetCanvas canvas{display:block;width:100%;height:100%}
+#dust{z-index:3;pointer-events:none}
+#planetArea:before,#planetArea:after{
+  content:"";position:absolute;pointer-events:none;
+  left:50%;top:50%;width:88%;height:39%;border-radius:50%;
+  transform:translate(-50%,-50%) rotate(-18deg);
 }
-
-label, .field-label {
-
-  display: block;
-
-  font-weight: 600;
-
-  margin: 0 0 7px;
-
+#planetArea:before{
+  z-index:1;border:1px solid #ffb66b55;
+  box-shadow:0 0 16px #ff733333;
 }
-
-.field-label {
-
-  font-size: 14px;
-
-  line-height: 1.4;
-
-  color: #ded5e8;
-
+#planetArea:after{
+  z-index:3;width:94%;height:44%;
+  border:1px solid transparent;border-bottom-color:#ffd39388;
+  border-left-color:#ff8b3c44;
+  filter:drop-shadow(0 0 5px #ff773a);
+  animation:shimmer 4s ease-in-out infinite alternate;
 }
-
-input:not([type=checkbox]):not([type=range]), textarea {
-
-  width: 100%;
-
-  border: 1px solid var(--border);
-
-  border-radius: 10px;
-
-  padding: 10px 12px;
-
-  color: var(--text);
-
-  background: #100d1c;
-
-  outline: none;
-
+@keyframes shimmer{from{opacity:.3}to{opacity:1}}
+#flash{
+  z-index:4;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,#fff4bd,#ff632d99 30%,transparent 70%);
 }
-
-input:focus, textarea:focus {
-
-  border-color: var(--accent);
-
+#planetArea.energy-burst #glow{animation:burst 1.3s ease-out}
+@keyframes burst{
+  0%{transform:translate(-50%,-50%) scale(.8)}
+  35%{transform:translate(-50%,-50%) scale(1.4)}
+  100%{transform:translate(-50%,-50%) scale(1)}
 }
-
-textarea {
-
-  resize: vertical;
-
-  min-height: 76px;
-
+.rank-panel{
+  --rank-color:#ffb967;
+  position:relative;overflow:hidden;padding:14px 16px;margin:0 0 12px;
+  border:1px solid #ffb66b44;border-radius:17px;
+  background:radial-gradient(ellipse at top left,#60311f55,transparent 65%),
+    linear-gradient(135deg,#211725,#100e1c);
+  box-shadow:0 8px 28px #0005,inset 0 1px 0 #ffe2ba18;
 }
-
-.field { margin-bottom: 13px; }
-
-.small {
-
-  font-size: 12px;
-
-  color: var(--muted);
-
+.rank-top{display:flex;align-items:center;gap:10px}
+.rank-emblem{
+  display:grid;place-items:center;flex-shrink:0;
+  width:43px;height:43px;border-radius:13px;
+  color:var(--rank-color);font-size:27px;
+  border:1px solid #ffbc7466;
+  background:linear-gradient(145deg,#603421,#251923);
+  box-shadow:0 0 18px #ff8c3922;
 }
-
-#counter { text-align: right; }
-
-.amounts {
-
-  display: grid;
-
-  grid-template-columns: repeat(4,1fr);
-
-  gap: 6px;
-
-  margin-bottom: 8px;
-
+.rank-info{flex:1;min-width:0}
+.rank-caption{font-size:9px;letter-spacing:.14em;color:#c9ad9d}
+#rankName{margin-top:3px;font-size:19px;font-weight:750;color:var(--rank-color)}
+#rankTotal{font-size:15px;font-weight:700;color:#ffe4bc;white-space:nowrap}
+.rank-track{
+  height:7px;margin-top:13px;border-radius:20px;overflow:hidden;background:#ffffff12;
 }
-
-.amounts button, .secondary {
-
-  border: 1px solid var(--border);
-
-  border-radius: 10px;
-
-  background: #21192d;
-
-  padding: 9px 4px;
-
+#rankFill{
+  width:0;height:100%;border-radius:inherit;
+  background:linear-gradient(90deg,#d85127,#ffad50,#ffe6a5);
+  box-shadow:0 0 12px #ffb34c;
+  transition:width .9s cubic-bezier(.2,.7,.2,1);
 }
-
-.amounts button {
-
-  font-size: 14px;
-
-  white-space: nowrap;
-
+.rank-bottom{
+  display:flex;justify-content:space-between;gap:8px;
+  margin-top:7px;font-size:11px;color:#bca8a6;
 }
-
-.amounts button.active {
-
-  background: #5a291f;
-
-  border-color: var(--accent);
-
-  color: #ffd2b7;
-
+.rank-panel.level-up{animation:unlock 1.5s ease-out}
+@keyframes unlock{
+  0%,100%{box-shadow:0 0 0 transparent}
+  30%{box-shadow:0 0 32px #ffb34c99}
 }
-
-#amountError {
-
-  color: #ff9b87;
-
-  font-size: 13px;
-
-  margin-top: 5px;
-
+.panel{
+  padding:16px;background:linear-gradient(145deg,#211827ed,#100e1bed);
+  border:1px solid var(--border);border-radius:18px;
+  backdrop-filter:blur(14px);box-shadow:0 12px 35px #0004;
 }
-
-.check {
-
-  display: flex;
-
-  align-items: flex-start;
-
-  gap: 8px;
-
-  font-size: 12px;
-
-  font-weight: 400;
-
-  line-height: 1.45;
-
-  margin-bottom: 12px;
-
+label,.field-label{display:block;font-weight:600;margin:0 0 7px}
+.field-label{font-size:14px;color:#ded5e8}
+.field{margin-bottom:13px}
+input:not([type=checkbox]):not([type=range]),textarea{
+  width:100%;border:1px solid var(--border);border-radius:10px;
+  padding:10px 12px;color:var(--text);background:#100d1c;outline:none;
 }
-
-.check input {
-
-  flex-shrink: 0;
-
-  width: 18px;
-
-  height: 18px;
-
-  margin: 2px 0 0;
-
-  accent-color: var(--accent);
-
+input:focus,textarea:focus{border-color:var(--orange)}
+textarea{resize:vertical;min-height:76px}
+.small{font-size:12px;color:var(--muted)}
+#counter{text-align:right}
+.amounts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.amounts button,.secondary{
+  border:1px solid var(--border);border-radius:10px;
+  background:#21192d;padding:9px 4px;
 }
-
-.link {
-
-  background: none;
-
-  border: 0;
-
-  padding: 0;
-
-  font-size: inherit;
-
+.amounts button{font-size:14px;white-space:nowrap}
+.amounts button.active{background:#5a291f;border-color:var(--orange);color:#ffd2b7}
+#amountError{color:#ff9b87;font-size:13px;margin-top:5px}
+.check{
+  display:flex;align-items:flex-start;gap:8px;font-size:12px;
+  font-weight:400;line-height:1.45;margin-bottom:12px;
 }
-
-.primary {
-
-  width: 100%;
-
-  border: 0;
-
-  border-radius: 12px;
-
-  background: linear-gradient(115deg,#ff9a39,#f34428);
-
-  color: white;
-
-  padding: 13px;
-
-  font-weight: 750;
-
-  box-shadow: 0 5px 25px #ff502b35;
-
+.check input{flex-shrink:0;width:18px;height:18px;margin:2px 0 0;accent-color:var(--orange)}
+a,.link{color:var(--gold);text-decoration:underline;cursor:pointer}
+.link{background:none;border:0;padding:0;font-size:inherit}
+.primary{
+  width:100%;border:0;border-radius:12px;
+  background:linear-gradient(110deg,#ffad51,#f45a30 70%,#d93c29);
+  color:white;padding:13px;font-weight:750;
+  box-shadow:0 5px 25px #ff502b35;transition:transform .2s;
 }
-
-/* Сворачиваемый юридический блок */
-
-footer {
-
-  margin-top: 12px;
-
-  font-size: 12px;
-
-  color: var(--muted);
-
-  line-height: 1.6;
-
-  text-align: center;
-
+.primary:not(:disabled):active{transform:scale(.98)}
+footer{margin-top:12px;font-size:12px;color:var(--muted);line-height:1.6;text-align:center}
+.legal-spoiler{
+  border:1px solid var(--border);border-radius:12px;
+  background:rgba(20,15,31,.55);overflow:hidden;
 }
-
-.legal-spoiler {
-
-  border: 1px solid var(--border);
-
-  border-radius: 12px;
-
-  background: rgba(20,15,31,.55);
-
-  overflow: hidden;
-
+.legal-spoiler summary{
+  display:flex;justify-content:center;align-items:center;gap:7px;
+  padding:11px 12px;cursor:pointer;list-style:none;color:var(--muted);
 }
-
-.legal-spoiler summary {
-
-  display: flex;
-
-  justify-content: center;
-
-  align-items: center;
-
-  gap: 7px;
-
-  padding: 11px 12px;
-
-  cursor: pointer;
-
-  list-style: none;
-
-  color: var(--muted);
-
-  font-size: 12px;
-
-  font-weight: 500;
-
-  user-select: none;
-
+.legal-spoiler summary::-webkit-details-marker{display:none}
+.legal-spoiler summary:after{content:"▾"}
+.legal-spoiler[open] summary:after{transform:rotate(180deg)}
+.legal-content{padding:12px;border-top:1px solid var(--border);overflow-wrap:anywhere}
+.legal-links{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 12px;margin-top:8px}
+#settingsToggle{
+  position:absolute;top:6px;right:8px;z-index:10;opacity:.45;
+  font-size:10px;border:1px solid var(--border);background:#171020;
+  border-radius:7px;padding:5px 7px;
 }
-
-.legal-spoiler summary::-webkit-details-marker {
-
-  display: none;
-
+#settingsToggle:hover,#settingsToggle:focus{opacity:1}
+#settings{margin:10px 0;padding:14px;border:1px solid var(--border);border-radius:14px;background:#1c1429}
+#settings input[type=range]{width:100%}
+#configOutput{font-family:monospace;white-space:pre-wrap;font-size:12px;overflow-wrap:anywhere}
+dialog{
+  width:min(94vw,600px);max-height:88vh;overflow:auto;color:var(--text);
+  background:#181222;border:1px solid #514052;border-radius:18px;padding:18px;
 }
-
-.legal-spoiler summary::after {
-
-  content: "▾";
-
-  font-size: 14px;
-
-  transition: transform .2s;
-
+dialog::backdrop{background:#000b}
+.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dialog-head h2{font-size:20px;margin:0}
+.close{background:#302338;border:0;border-radius:50%;width:34px;height:34px;flex-shrink:0}
+.legal{font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.legal h3{color:var(--gold);margin-bottom:5px}
+#certificateCanvas{display:block;width:100%;height:auto;margin:15px 0;border-radius:8px}
+#ticket{
+  position:fixed;z-index:40;left:0;top:0;max-width:210px;
+  padding:12px 18px;border:1px solid #ffda94;border-radius:12px;
+  background:linear-gradient(135deg,#ffbd65,#ec4a23);color:#281006;
+  font-weight:700;text-align:center;overflow-wrap:anywhere;
+  box-shadow:0 0 25px #ff6b24;pointer-events:none;
 }
-
-.legal-spoiler[open] summary::after {
-
-  transform: rotate(180deg);
-
+#success{
+  position:fixed;inset:0;z-index:35;display:grid;place-items:center;
+  text-align:center;pointer-events:none;padding:24px;
+  font-size:clamp(28px,7vw,48px);font-weight:900;color:#fff2d3;
+  text-shadow:0 0 22px #ff4b1c,0 0 50px #ff4b1c;
 }
-
-.legal-spoiler summary:hover {
-
-  color: var(--gold);
-
+@media(max-width:360px){
+  main{padding:8px 10px 12px}
+  .panel{padding:12px}
+  .amounts button{font-size:12px}
+  .rank-panel{padding:10px}
 }
-
-.legal-content {
-
-  padding: 12px;
-
-  border-top: 1px solid var(--border);
-
-  overflow-wrap: anywhere;
-
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+    scroll-behavior:auto!important;
+  }
 }
-
-.legal-links {
-
-  display: flex;
-
-  justify-content: center;
-
-  flex-wrap: wrap;
-
-  gap: 6px 12px;
-
-  margin-top: 8px;
-
-}
-
-/* Настройка координат */
-
-#settingsToggle {
-
-  position: absolute;
-
-  top: 6px;
-
-  right: 8px;
-
-  z-index: 10;
-
-  opacity: .22;
-
-  font-size: 10px;
-
-  border: 1px solid var(--border);
-
-  background: #171020;
-
-  border-radius: 7px;
-
-  padding: 5px 7px;
-
-}
-
-#settingsToggle:hover,
-
-#settingsToggle:focus {
-
-  opacity: 1;
-
-}
-
-#settings {
-
-  margin: 10px 0;
-
-  padding: 14px;
-
-  border: 1px solid var(--border);
-
-  border-radius: 14px;
-
-  background: #1c1429;
-
-}
-
-#settings input[type=range] { width: 100%; }
-
-#configOutput {
-
-  font-family: monospace;
-
-  white-space: pre-wrap;
-
-  font-size: 12px;
-
-  overflow-wrap: anywhere;
-
-}
-
-/* Модальные окна */
-
-dialog {
-
-  width: min(94vw,600px);
-
-  max-height: 88vh;
-
-  overflow: auto;
-
-  color: var(--text);
-
-  background: #181222;
-
-  border: 1px solid #514052;
-
-  border-radius: 18px;
-
-  padding: 18px;
-
-}
-
-dialog::backdrop { background: #000b; }
-
-.dialog-head {
-
-  display: flex;
-
-  justify-content: space-between;
-
-  align-items: center;
-
-  gap: 12px;
-
-}
-
-.dialog-head h2 {
-
-  font-size: 20px;
-
-  margin: 0;
-
-}
-
-.close {
-
-  background: #302338;
-
-  border: 0;
-
-  border-radius: 50%;
-
-  width: 34px;
-
-  height: 34px;
-
-  flex-shrink: 0;
-
-}
-
-.legal {
-
-  font-size: 14px;
-
-  line-height: 1.6;
-
-  overflow-wrap: anywhere;
-
-}
-
-.legal h3 {
-
-  color: var(--gold);
-
-  margin-bottom: 5px;
-
-}
-
-#certificateCanvas {
-
-  display: block;
-
-  width: 100%;
-
-  height: auto;
-
-  margin: 15px 0;
-
-  border-radius: 8px;
-
-}
-
-#ticket {
-
-  position: fixed;
-
-  z-index: 40;
-
-  left: 0;
-
-  top: 0;
-
-  max-width: 210px;
-
-  padding: 12px 18px;
-
-  border: 1px solid #ffda94;
-
-  border-radius: 12px;
-
-  background: linear-gradient(135deg,#ffbd65,#ec4a23);
-
-  color: #281006;
-
-  font-weight: 700;
-
-  text-align: center;
-
-  overflow-wrap: anywhere;
-
-  box-shadow: 0 0 25px #ff6b24;
-
-  pointer-events: none;
-
-}
-
-#flash {
-
-  position: absolute;
-
-  inset: 0;
-
-  z-index: 4;
-
-  pointer-events: none;
-
-  opacity: 0;
-
-  background: radial-gradient(circle,#fff4bd,#ff632d99 30%,transparent 70%);
-
-}
-
-#success {
-
-  position: fixed;
-
-  inset: 0;
-
-  z-index: 35;
-
-  display: grid;
-
-  place-items: center;
-
-  text-align: center;
-
-  pointer-events: none;
-
-  padding: 24px;
-
-  font-size: clamp(28px,7vw,48px);
-
-  font-weight: 900;
-
-  color: #fff2d3;
-
-  text-shadow: 0 0 22px #ff4b1c, 0 0 50px #ff4b1c;
-
-}
-
-[hidden] { display: none !important; }
-
-@media (max-width: 360px) {
-
-  main { padding: 8px 10px 12px; }
-
-  .panel { padding: 12px; }
-
-  .amounts button { font-size: 12px; }
-
-  .field-label { font-size: 13px; }
-
-}
-
 </style>
-
 </head>
-
 <body>
 
 <div id="stars"></div>
 
 <button id="settingsToggle" type="button"
-
-  aria-expanded="false" aria-controls="settings">
-
-  Режим настройки координат
-
+ aria-expanded="false" aria-controls="settings">
+ Настройка сертификата
 </button>
 
 <main>
-
   <header>
-
     <h1>MARS WISHES</h1>
-
     <p>Отправь своё желание на Марс</p>
-
   </header>
 
   <div id="planetArea">
-
     <div id="glow"></div>
-
     <div id="fallback"></div>
-
     <div id="planetCanvas"></div>
-
+    <canvas id="dust"></canvas>
     <div id="flash"></div>
-
   </div>
 
+  <section class="rank-panel" aria-label="Марсианский уровень">
+    <div class="rank-top">
+      <div class="rank-emblem" id="rankEmblem" aria-hidden="true">✦</div>
+      <div class="rank-info">
+        <div class="rank-caption">МАРСИАНСКАЯ ЭНЕРГИЯ</div>
+        <div id="rankName">Уровень 0</div>
+      </div>
+      <div id="rankTotal">0 ₽</div>
+    </div>
+    <div class="rank-track" role="progressbar"
+      aria-label="Прогресс до следующего уровня"
+      aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div id="rankFill"></div>
+    </div>
+    <div class="rank-bottom">
+      <span id="rankCurrent">0 ₽</span>
+      <span id="rankNext">До уровня 1: 1 000 ₽</span>
+    </div>
+  </section>
+
   <section id="settings" hidden>
-
     <strong>Настройка сертификата</strong>
-
-    <p class="small">
-
-      Координаты в процентах от размера изображения.
-
-      Изменения сохраняются на этом устройстве.
-
-    </p>
-
+    <p class="small">Координаты в процентах от размера изображения.</p>
     <div id="sliders"></div>
-
-    <button class="secondary" id="preview" type="button">
-
-      Предпросмотр
-
-    </button>
-
-    <button class="secondary" id="copyConfig" type="button">
-
-      Скопировать координаты
-
-    </button>
-
-    <button class="secondary" id="resetConfig" type="button">
-
-      Сбросить
-
-    </button>
-
+    <button class="secondary" id="preview" type="button">Предпросмотр</button>
+    <button class="secondary" id="copyConfig" type="button">Скопировать</button>
+    <button class="secondary" id="resetConfig" type="button">Сбросить</button>
     <pre id="configOutput"></pre>
-
   </section>
 
   <form id="orderForm" class="panel">
-
     <div class="field">
-
       <label for="wish">Напиши своё желание для Марса</label>
-
       <textarea id="wish" maxlength="120" required
-
-        placeholder="Моё желание..."></textarea>
-
+       placeholder="Моё желание..."></textarea>
       <div id="counter" class="small">0 / 120</div>
-
     </div>
 
     <div class="field">
-
-      <div class="field-label">
-
-        Стоимость цифровой анимации
-
-      </div>
-
+      <div class="field-label">Стоимость цифровой анимации</div>
       <div class="amounts">
-
-        <button type="button" data-amount="500" class="active">
-
-          500 ₽
-
-        </button>
-
-        <button type="button" data-amount="800">
-
-          800 ₽
-
-        </button>
-
-        <button type="button" data-amount="1000">
-
-          1000 ₽
-
-        </button>
-
-        <button type="button" data-amount="1200">
-
-          1200 ₽
-
-        </button>
-
+        <button type="button" data-amount="500" class="active">500 ₽</button>
+        <button type="button" data-amount="800">800 ₽</button>
+        <button type="button" data-amount="1000">1 000 ₽</button>
+        <button type="button" data-amount="1200">1 200 ₽</button>
       </div>
-
-      <label for="amount" class="small">
-
-        Или укажите свою сумму в рублях
-
-      </label>
-
-      <input id="amount" type="number"
-
-        min="500" max="1000000" step="1"
-
-        value="500" required>
-
-      <div id="amountError" hidden>
-
-        Минимальная сумма — 500 ₽.
-
-      </div>
-
+      <label for="amount" class="small">Или укажите свою сумму в рублях</label>
+      <input id="amount" type="number" min="500" max="1000000"
+       step="1" value="500" required>
+      <div id="amountError" hidden>Минимальная сумма — 500 ₽.</div>
     </div>
 
     <div class="field">
-
       <label for="email">Email</label>
-
-      <input id="email" type="email" required
-
-        autocomplete="email"
-
-        placeholder="Для отправки электронного чека от самозанятого">
-
+      <input id="email" type="email" required autocomplete="email"
+       placeholder="Электронная почта">
     </div>
 
     <label class="check">
-
       <input id="agree" type="checkbox" required>
-
       <span>
-
         Я принимаю условия
-
-        <button class="link" type="button" data-doc="offer">
-
-          Публичной оферты
-
-        </button>
-
+        <button class="link" type="button" data-doc="offer">Публичной оферты</button>
         и
-
-        <button class="link" type="button" data-doc="privacy">
-
-          Политики конфиденциальности
-
-        </button>,
-
-        а также понимаю, что оплачиваю развлекательную цифровую анимацию.
-
+        <button class="link" type="button" data-doc="privacy">Политики конфиденциальности</button>,
+        а также понимаю, что это развлекательная цифровая анимация.
       </span>
-
     </label>
 
     <button class="primary" id="pay" type="submit" disabled>
-
       Отправить желание на Марс
-
     </button>
-
   </form>
 
-  <!-- Юридическая информация по умолчанию свёрнута -->
-
   <footer>
-
     <details class="legal-spoiler">
-
       <summary>Юридическая информация и оферта</summary>
-
       <div class="legal-content">
-
         <strong>Исполнитель</strong><br>
-
-        Плательщик налога на профессиональный доход
-
-        (самозанятый):<br>
-
+        Плательщик налога на профессиональный доход<br>
         <strong>Закиров Марсель Маратович</strong><br>
-
         ИНН: 166024990567<br>
-
-        Email для связи:
-
-        <a href="mailto:moransupport777@gmail.com">
-
-          moransupport777@gmail.com
-
-        </a>
-
+        <a href="mailto:moransupport777@gmail.com">moransupport777@gmail.com</a>
         <div class="legal-links">
-
-          <button class="link" type="button" data-doc="offer">
-
-            Публичная оферта
-
-          </button>
-
-          <button class="link" type="button" data-doc="privacy">
-
-            Политика конфиденциальности
-
-          </button>
-
+          <button class="link" type="button" data-doc="offer">Публичная оферта</button>
+          <button class="link" type="button" data-doc="privacy">Политика конфиденциальности</button>
         </div>
-
       </div>
-
     </details>
-
   </footer>
-
 </main>
 
 <div id="ticket" hidden></div>
-
-<div id="success" hidden>
-
-  Энергии приняли ваш заказ! Исполняю!
-
-</div>
-
-<!-- ПУБЛИЧНАЯ ОФЕРТА -->
+<div id="success" hidden>Желание отправлено на Марс!</div>
 
 <dialog id="offer">
-
   <div class="dialog-head">
-
     <h2>Публичная оферта</h2>
-
-    <button class="close" data-close="offer"
-
-      aria-label="Закрыть">×</button>
-
+    <button class="close" data-close="offer" aria-label="Закрыть">×</button>
   </div>
-
   <div class="legal">
-
     <h3>1. Общие положения</h3>
-
-    <p>
-
-      Настоящий документ является предложением
-
-      Закирова Марселя Маратовича,
-
-      плательщика налога на профессиональный доход,
-
-      ИНН 166024990567, далее — Исполнитель,
-
-      заключить договор на изложенных ниже условиях.
-
-    </p>
-
-    <p>
-
-      Контактный адрес:
-
-      moransupport777@gmail.com.
-
-    </p>
-
-    <p>
-
-      Заказчиком является лицо, принимающее условия оферты.
-
-      Заказчик должен обладать необходимой дееспособностью.
-
-      Несовершеннолетние действуют с согласия законного
-
-      представителя в случаях, предусмотренных законом.
-
-    </p>
+    <p>Исполнитель: Закиров Марсель Маратович, плательщик налога на профессиональный доход. ИНН: 166024990567. Контакт: moransupport777@gmail.com.</p>
+    <p>Заказчик должен обладать необходимой дееспособностью. Несовершеннолетние действуют с согласия законного представителя в предусмотренных законом случаях.</p>
 
     <h3>2. Предмет договора</h3>
+    <p>Интерактивная развлекательная анимация отправки желания на Марс и персонализированный электронный сертификат PNG.</p>
+    <p>Услуга не предполагает приобретения планеты или прав на небесные тела. Исполнение желаний в реальном мире не гарантируется. Услуга не является азартной игрой, инвестицией или благотворительным сбором.</p>
 
-    <p>
+    <h3>3. Оформление</h3>
+    <p>Заказчик вводит желание длиной до 120 символов, выбирает сумму и принимает условия. Запрещено вводить противоправный контент и чужие персональные данные без законного основания.</p>
 
-      Исполнитель предоставляет развлекательный цифровой
-
-      медиа-контент: интерактивную веб-анимацию отправки
-
-      текстового желания на изображение планеты Марс
-
-      и персонализированную электронную открытку
-
-      (сертификат) в формате PNG.
-
-    </p>
-
-    <p>
-
-      Упоминания покупки Марса, отправки желаний и их
-
-      исполнения имеют исключительно художественный,
-
-      игровой и метафорический характер.
-
-      Заказ не означает приобретения планеты, её части,
-
-      имущественных прав или каких-либо прав
-
-      на небесные тела.
-
-    </p>
-
-    <p>
-
-      Исполнитель не гарантирует исполнения желаний
-
-      в реальном мире. Услуга не является лотереей,
-
-      азартной игрой, инвестиционным продуктом,
-
-      благотворительным сбором или финансовой услугой.
-
-    </p>
-
-    <h3>3. Порядок оформления заказа</h3>
-
-    <p>
-
-      Заказчик вводит текст желания длиной до 120 символов,
-
-      выбирает стоимость, указывает контактный email,
-
-      знакомится с настоящей офертой и политикой
-
-      конфиденциальности и подтверждает принятие условий.
-
-    </p>
-
-    <p>
-
-      Заказчик обязуется не вводить противоправный контент,
-
-      чужие персональные данные без законного основания,
-
-      угрозы и сведения, нарушающие права третьих лиц.
-
-    </p>
-
-    <h3>4. Стоимость и расчёты</h3>
-
-    <p>
-
-      Стоимость отображается до подтверждения заказа.
-
-      Минимальная сумма составляет 500 рублей.
-
-      Доступны суммы 500, 800, 1000, 1200 рублей
-
-      и самостоятельный выбор суммы.
-
-    </p>
-
-    <p>
-
-      В демонстрационном режиме оплата имитируется,
-
-      денежные средства не списываются, платёжный документ
-
-      не формируется. Указанные суммы являются
-
-      демонстрационными.
-
-    </p>
-
-    <p>
-
-      При переходе к реальным продажам способы оплаты,
-
-      валюта и окончательная стоимость должны быть
-
-      предварительно доведены до Заказчика.
-
-      Действуют правила соответствующей платёжной системы.
-
-      Для цифровых товаров внутри Telegram применяются
-
-      правила Telegram Stars.
-
-    </p>
+    <h3>4. Стоимость</h3>
+    <p>Минимальная сумма — 500 рублей. Стоимость отображается до подтверждения заказа. В текущей версии оплата имитируется, деньги не списываются, чек не формируется.</p>
+    <p>При подключении реальных продаж условия оплаты должны быть обновлены. Для цифровых товаров внутри Telegram применяются правила Telegram Stars.</p>
 
     <h3>5. Предоставление контента</h3>
+    <p>После подтверждения заказа запускается анимация и формируется сертификат, доступный для самостоятельного сохранения.</p>
 
-    <p>
-
-      После подтверждения оплаты Исполнитель предоставляет
-
-      доступ к анимации и формирует электронный сертификат
-
-      непосредственно в интерфейсе приложения.
-
-      В демонстрационном режиме доступ предоставляется
-
-      после имитации оплаты.
-
-    </p>
-
-    <p>
-
-      Услуга считается оказанной в момент запуска
-
-      анимации при условии фактического предоставления
-
-      предусмотренного заказом цифрового контента.
-
-      Сертификат доступен для сохранения пользователем.
-
-      Исполнитель не гарантирует его постоянное
-
-      хранение на устройстве пользователя.
-
-    </p>
-
-    <h3>6. Отказ от услуги и возвраты</h3>
-
-    <p>
-
-      После надлежащего предоставления цифрового контента
-
-      возврат средств по причине одного лишь изменения
-
-      решения Заказчика не производится в той мере,
-
-      в какой это допускается законодательством РФ.
-
-    </p>
-
-    <p>
-
-      Настоящее условие не ограничивает обязательные права
-
-      потребителя, включая права при недостатках услуги,
-
-      непредоставлении контента, ошибочном или повторном
-
-      списании средств и в иных предусмотренных законом
-
-      случаях.
-
-    </p>
-
-    <p>
-
-      До оказания услуги Заказчик вправе отказаться от
-
-      договора с учётом фактически понесённых Исполнителем
-
-      расходов в случаях и порядке, предусмотренных законом.
-
-    </p>
-
-    <p>
-
-      Обращения о возврате направляются на
-
-      moransupport777@gmail.com с описанием ситуации
-
-      и сведениями, позволяющими определить заказ.
-
-      Обращения рассматриваются в сроки, установленные
-
-      применимым законодательством.
-
-    </p>
+    <h3>6. Возвраты</h3>
+    <p>При реальных продажах возвраты осуществляются в соответствии с законодательством РФ. Условия не ограничивают обязательные права потребителя, в том числе при непредоставлении контента, ошибочном списании или недостатках услуги.</p>
+    <p>Обращения направляются на moransupport777@gmail.com.</p>
 
     <h3>7. Права на контент</h3>
+    <p>Сертификат можно использовать для личных некоммерческих целей и делиться им, не нарушая права третьих лиц.</p>
 
-    <p>
+    <h3>8. Персональные данные</h3>
+    <p>Обработка данных осуществляется согласно политике конфиденциальности и применимому законодательству.</p>
 
-      Заказчик вправе использовать полученный сертификат
-
-      для личных некоммерческих целей и делиться им,
-
-      если это не нарушает права третьих лиц.
-
-      Права на сторонние материалы принадлежат их
-
-      соответствующим правообладателям.
-
-    </p>
-
-    <h3>8. Ответственность</h3>
-
-    <p>
-
-      Стороны несут ответственность в соответствии
-
-      с законодательством Российской Федерации.
-
-      Исполнитель принимает разумные меры для
-
-      работоспособности приложения, но не отвечает
-
-      за сбои связи и оборудования Заказчика,
-
-      если иное не предусмотрено законом.
-
-    </p>
-
-    <h3>9. Персональные данные</h3>
-
-    <p>
-
-      Обработка персональных данных осуществляется
-
-      в соответствии с опубликованной Политикой
-
-      конфиденциальности и Федеральным законом № 152-ФЗ.
-
-    </p>
-
-    <h3>10. Споры и заключительные положения</h3>
-
-    <p>
-
-      Стороны стремятся урегулировать разногласия
-
-      путём переговоров. При недостижении соглашения
-
-      спор разрешается в соответствии с законодательством
-
-      РФ с сохранением установленных законом прав
-
-      потребителя на выбор подсудности.
-
-    </p>
-
-    <p>
-
-      Исполнитель вправе публиковать новую редакцию
-
-      оферты для будущих заказов. К ранее заключённым
-
-      договорам применяется редакция, действовавшая
-
-      на момент их заключения, если закон не устанавливает
-
-      иное.
-
-    </p>
-
+    <h3>9. Ответственность и споры</h3>
+    <p>Стороны несут ответственность согласно законодательству РФ. Споры разрешаются путём переговоров или в установленном законом порядке с сохранением прав потребителя.</p>
   </div>
-
 </dialog>
-
-<!-- ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ -->
 
 <dialog id="privacy">
-
   <div class="dialog-head">
-
     <h2>Политика конфиденциальности</h2>
-
-    <button class="close" data-close="privacy"
-
-      aria-label="Закрыть">×</button>
-
+    <button class="close" data-close="privacy" aria-label="Закрыть">×</button>
   </div>
-
   <div class="legal">
-
     <h3>1. Оператор</h3>
-
-    <p>
-
-      Оператор персональных данных:
-
-      Закиров Марсель Маратович,
-
-      плательщик налога на профессиональный доход,
-
-      ИНН 166024990567.
-
-      Контакт: moransupport777@gmail.com.
-
-    </p>
+    <p>Закиров Марсель Маратович. ИНН: 166024990567. Контакт: moransupport777@gmail.com.</p>
 
     <h3>2. Обрабатываемые данные</h3>
+    <p>Имя Telegram, email, текст желания, сведения о заказе и технические данные, необходимые для работы приложения.</p>
 
-    <p>
+    <h3>3. Цели обработки</h3>
+    <p>Формирование сертификата, предоставление цифрового контента и обработка обращений. При реальных продажах обработка осуществляется на предусмотренных законом основаниях.</p>
 
-      В зависимости от способа использования приложения
+    <h3>4. Текущая версия</h3>
+    <p>Данные формы используются в браузере для формирования сертификата и не отправляются на сервер исполнителя. Реальная оплата и отправка чека отсутствуют.</p>
+    <p>В локальном хранилище сохраняются общая сумма условных заказов, количество заказов и координаты сертификата. Эти данные можно удалить средствами браузера.</p>
 
-      могут обрабатываться:
+    <h3>5. Сторонние ресурсы</h3>
+    <p>Для работы загружаются SDK Telegram и библиотека Three.js с CDN. Поставщикам этих ресурсов и хостингу могут передаваться технические данные соединения, включая IP-адрес.</p>
 
-    </p>
+    <h3>6. Хранение и передача</h3>
+    <p>Данные формы находятся в памяти браузера до закрытия или перезагрузки страницы. Передача данных третьим лицам допускается при наличии законных оснований.</p>
+    <p>Перед подключением реальной оплаты политика должна быть обновлена с учётом требований к хранению, защите и локализации данных.</p>
 
-    <ul>
-
-      <li>Имя или публичное имя пользователя Telegram.</li>
-
-      <li>Адрес электронной почты.</li>
-
-      <li>Текст введённого желания.</li>
-
-      <li>Сведения о заказе и платеже при подключении оплаты.</li>
-
-      <li>Технические сведения, необходимые для работы сервиса.</li>
-
-    </ul>
-
-    <h3>3. Цели и основания</h3>
-
-    <p>
-
-      Данные используются для формирования сертификата,
-
-      предоставления цифрового контента, исполнения договора,
-
-      направления предусмотренных законом платёжных документов,
-
-      обработки обращений и исполнения обязанностей
-
-      по законодательству РФ.
-
-    </p>
-
-    <p>
-
-      Основания обработки — исполнение договора,
-
-      требования законодательства и согласие субъекта,
-
-      когда оно необходимо в соответствии с законом.
-
-      Согласие, требуемое законом, оформляется отдельно
-
-      от иных подтверждаемых пользователем документов.
-
-    </p>
-
-    <h3>4. Особенности демонстрационной версии</h3>
-
-    <p>
-
-      В данной версии имя, email и текст желания
-
-      используются в памяти браузера для формирования
-
-      сертификата и проверки формы.
-
-      Они не отправляются на сервер Исполнителя.
-
-      Реальный платёж и отправка чека отсутствуют.
-
-    </p>
-
-    <p>
-
-      В локальном хранилище браузера сохраняются
-
-      только уровень визуального свечения и настройки
-
-      координат сертификата. Пользователь может удалить
-
-      эти данные средствами браузера.
-
-    </p>
-
-    <p>
-
-      Для работы интерфейса загружаются библиотека Three.js
-
-      с CDN jsDelivr и SDK Telegram. При загрузке
-
-      сторонних ресурсов их поставщикам могут передаваться
-
-      технические данные соединения, включая IP-адрес.
-
-      При размещении на GitHub Pages технические данные
-
-      также могут обрабатываться поставщиком хостинга.
-
-      Условия обработки определяются соответствующими
-
-      поставщиками.
-
-    </p>
-
-    <h3>5. Порядок обработки и хранения</h3>
-
-    <p>
-
-      Обработка осуществляется автоматизированным способом.
-
-      Данные формы в демонстрационной версии находятся
-
-      в оперативной памяти до закрытия или перезагрузки
-
-      страницы. Сформированный файл сохраняется
-
-      пользователем самостоятельно.
-
-    </p>
-
-    <p>
-
-      При подключении реальной оплаты Оператор обязан
-
-      определить сроки хранения данных заказов,
-
-      обеспечить соблюдение требований к локализации
-
-      баз данных и защите персональных данных,
-
-      а также обновить настоящую политику до начала
-
-      соответствующей обработки.
-
-    </p>
-
-    <h3>6. Передача третьим лицам</h3>
-
-    <p>
-
-      Данные могут передаваться платёжным организациям,
-
-      поставщикам инфраструктуры и государственным органам
-
-      только при наличии законного основания и в объёме,
-
-      необходимом для соответствующей цели.
-
-      В демонстрационной версии платёжные данные
-
-      Исполнителю не передаются.
-
-    </p>
-
-    <p>
-
-      Трансграничная передача допускается только
-
-      с соблюдением требований законодательства РФ.
-
-    </p>
-
-    <h3>7. Права субъекта</h3>
-
-    <p>
-
-      Пользователь вправе получать сведения об обработке
-
-      своих данных, требовать их уточнения, блокирования
-
-      или уничтожения при наличии законных оснований,
-
-      отзывать согласие и обжаловать действия Оператора
-
-      в уполномоченный орган или суд.
-
-    </p>
-
-    <p>
-
-      Для реализации прав направьте обращение на
-
-      moransupport777@gmail.com.
-
-      Ответ предоставляется в установленные законом сроки.
-
-      Оператор вправе запросить сведения, необходимые
-
-      для подтверждения личности заявителя.
-
-    </p>
-
-    <h3>8. Защита данных</h3>
-
-    <p>
-
-      Оператор принимает необходимые правовые,
-
-      организационные и технические меры для защиты
-
-      персональных данных от неправомерного доступа,
-
-      изменения, распространения и уничтожения.
-
-    </p>
-
-    <h3>9. Изменения политики</h3>
-
-    <p>
-
-      Актуальная редакция политики публикуется
-
-      в приложении. При изменении целей или способов
-
-      обработки Оператор обеспечивает выполнение
-
-      предусмотренных законом обязанностей до начала
-
-      такой обработки.
-
-    </p>
-
+    <h3>7. Права пользователя</h3>
+    <p>Пользователь вправе обращаться за сведениями об обработке, уточнением или удалением данных при наличии законных оснований. Контакт: moransupport777@gmail.com.</p>
   </div>
-
 </dialog>
 
-<!-- СЕРТИФИКАТ -->
-
 <dialog id="certificate">
-
   <div class="dialog-head">
-
     <h2>Марсианский сертификат</h2>
-
-    <button class="close" data-close="certificate"
-
-      aria-label="Закрыть">×</button>
-
+    <button class="close" data-close="certificate" aria-label="Закрыть">×</button>
   </div>
-
-  <canvas id="certificateCanvas"
-
-    width="1600" height="1100"></canvas>
-
+  <canvas id="certificateCanvas" width="1600" height="1100"></canvas>
   <p id="imageWarning" class="small" hidden>
-
-    Шаблон certificate.png не найден.
-
-    Использован резервный фон.
-
+    Файл certificate.PNG не найден. Использован резервный фон.
   </p>
-
-  <button class="primary" id="download" type="button">
-
-    Скачать сертификат
-
-  </button>
-
-  <p class="small">
-
-    Файл сохраняется средствами браузера или Telegram.
-
-  </p>
-
+  <button class="primary" id="download" type="button">Скачать сертификат</button>
+  <p class="small">Файл сохраняется средствами браузера или Telegram.</p>
 </dialog>
 
 <script>
-
 "use strict";
 
 const $ = id => document.getElementById(id);
-
 const tg = window.Telegram?.WebApp;
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 try {
-
   tg?.ready();
-
   tg?.expand();
-
-} catch (e) {}
+} catch {}
 
 const storage = {
-
-  get(key, fallback) {
-
-    try {
-
+  get(key,fallback){
+    try{
       const value = localStorage.getItem(key);
-
       return value === null ? fallback : JSON.parse(value);
-
-    } catch {
-
-      return fallback;
-
-    }
-
+    }catch{return fallback;}
   },
-
-  set(key, value) {
-
-    try {
-
-      localStorage.setItem(key, JSON.stringify(value));
-
-    } catch {}
-
+  set(key,value){
+    try{localStorage.setItem(key,JSON.stringify(value));}catch{}
   }
-
 };
 
-const sleep = ms =>
+const sleep = ms => new Promise(resolve => setTimeout(resolve,ms));
+const rub = value => new Intl.NumberFormat("ru-RU").format(value) + " ₽";
 
-  new Promise(resolve => setTimeout(resolve, ms));
+function safeNumber(value){
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.max(0,Math.floor(n)) : 0;
+}
 
-let progress = Math.max(
-
-  0,
-
-  Math.min(1000, Number(storage.get("mars_progress", 0)) || 0)
-
-);
-
+let totalAmount = safeNumber(storage.get("mars_total_amount",0));
+let progress = safeNumber(storage.get("mars_progress",0));
 let busy = false;
-
 let currentWish = "";
-
 let currentName = "";
-
 let currentDate = "";
 
-function getName() {
-
+function getName(){
   const user = tg?.initDataUnsafe?.user;
-
-  if (user?.first_name) {
-
-    return String(user.first_name).slice(0, 60);
-
-  }
-
-  if (user?.username) {
-
-    return "@" + String(user.username).slice(0, 40);
-
-  }
-
+  if(user?.first_name) return String(user.first_name).slice(0,60);
+  if(user?.username) return "@" + String(user.username).slice(0,40);
   return "Почётный марсианин";
-
 }
 
-function updateGlow() {
+/* ===== НАКОПИТЕЛЬНЫЕ УРОВНИ ===== */
 
-  const intensity = Math.min(1, progress / 20);
+const ranks = [
+  {color:"#ffb967",symbol:"✦"},
+  {color:"#e7a06a",symbol:"✧"},
+  {color:"#dce5f4",symbol:"✦"},
+  {color:"#ffd36a",symbol:"★"},
+  {color:"#79d8ff",symbol:"◆"},
+  {color:"#c79bff",symbol:"✺"},
+  {color:"#ff9471",symbol:"✹"}
+];
 
-  $("glow").style.opacity =
-
-    String(.55 + intensity * .45);
-
-  $("glow").style.filter =
-
-    `brightness(${1 + intensity * 2}) blur(${4 + intensity * 9}px)`;
-
+function levelThreshold(level){
+  return level <= 0 ? 0 : 1000 * 5 ** (level-1);
 }
 
-updateGlow();
+function getLevel(total){
+  let level = 0;
+  while(total >= levelThreshold(level+1) && level < 100){
+    level++;
+  }
+  return level;
+}
 
-/* ---------- 3D PLANET ---------- */
+function updateRank(celebrate=false){
+  const level = getLevel(totalAmount);
+  const current = levelThreshold(level);
+  const next = levelThreshold(level+1);
+  const percent = Math.min(100,Math.max(0,(totalAmount-current)/(next-current)*100));
+  const rank = ranks[Math.min(level,ranks.length-1)];
+  const panel = document.querySelector(".rank-panel");
 
-let scene, camera, renderer, planet, atmosphere;
+  panel.style.setProperty("--rank-color",rank.color);
+  $("rankEmblem").textContent = rank.symbol;
+  $("rankName").textContent = `Уровень ${level}`;
+  $("rankTotal").textContent = rub(totalAmount);
+  $("rankCurrent").textContent = rub(current);
+  $("rankNext").textContent = `До уровня ${level+1}: ${rub(next-totalAmount)}`;
+  $("rankFill").style.width = percent + "%";
+  document.querySelector(".rank-track").setAttribute("aria-valuenow",String(Math.round(percent)));
 
-function initPlanet() {
+  if(celebrate){
+    panel.classList.remove("level-up");
+    void panel.offsetWidth;
+    panel.classList.add("level-up");
+    setTimeout(()=>panel.classList.remove("level-up"),1600);
+  }
+}
 
-  if (!window.THREE) return;
+function addOrderAmount(amount){
+  const oldLevel = getLevel(totalAmount);
+  totalAmount += amount;
+  storage.set("mars_total_amount",totalAmount);
+  updateRank(getLevel(totalAmount)>oldLevel);
+}
 
-  try {
+function updateGlow(){
+  const intensity = Math.min(1,progress/20);
+  $("glow").style.opacity = String(.55+intensity*.45);
+  $("glow").style.filter = `brightness(${1+intensity*2}) blur(${4+intensity*9}px)`;
+}
 
+/* ===== РОСКОШНЫЙ 3D МАРС ===== */
+
+function initPlanet(){
+  if(!window.THREE) return;
+
+  try{
     const T = window.THREE;
-
     const area = $("planetCanvas");
+    const scene = new T.Scene();
+    const camera = new T.PerspectiveCamera(38,1,.1,100);
+    camera.position.set(0,0,4.2);
 
-    scene = new T.Scene();
-
-    camera = new T.PerspectiveCamera(38, 1, .1, 100);
-
-    camera.position.set(0, 0, 4.2);
-
-    renderer = new T.WebGLRenderer({
-
-      alpha: true,
-
-      antialias: true
-
-    });
-
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-
-    renderer.setClearColor(0x000000, 0);
-
+    const renderer = new T.WebGLRenderer({alpha:true,antialias:true});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    renderer.setClearColor(0x000000,0);
     renderer.outputColorSpace = T.SRGBColorSpace;
-
     area.appendChild(renderer.domElement);
 
-    scene.add(new T.AmbientLight(0xffbca0, .7));
+    scene.add(new T.AmbientLight(0xffbca0,.65));
 
-    const light = new T.DirectionalLight(0xffe0c0, 2.4);
-
-    light.position.set(-3, 3, 4);
-
+    const light = new T.DirectionalLight(0xffe0c0,2.4);
+    light.position.set(-3,3,4);
     scene.add(light);
 
-    const rim = new T.DirectionalLight(0xff4b20, .9);
-
-    rim.position.set(3, -1, -2);
-
+    const rim = new T.DirectionalLight(0xff4b20,1.2);
+    rim.position.set(3,-1,-2);
     scene.add(rim);
 
-    // Процедурная текстура Марса.
-
-    const textureCanvas = document.createElement("canvas");
-
-    textureCanvas.width = 1024;
-
-    textureCanvas.height = 512;
-
-    const ctx = textureCanvas.getContext("2d");
-
+    const tex = document.createElement("canvas");
+    tex.width = 2048;
+    tex.height = 1024;
+    const ctx = tex.getContext("2d");
     ctx.fillStyle = "#b34c2e";
-
-    ctx.fillRect(0, 0, 1024, 512);
+    ctx.fillRect(0,0,2048,1024);
 
     let seed = 12345;
-
-    function rand() {
-
-      seed = (seed * 16807) % 2147483647;
-
-      return (seed - 1) / 2147483646;
-
+    function rand(){
+      seed = (seed*16807)%2147483647;
+      return (seed-1)/2147483646;
     }
 
-    for (let i = 0; i < 2200; i++) {
+    const colors = [
+      "rgba(74,29,23,.16)",
+      "rgba(232,125,68,.18)",
+      "rgba(120,48,28,.16)",
+      "rgba(255,164,91,.13)"
+    ];
 
-      const x = rand() * 1024;
-
-      const y = rand() * 512;
-
-      const r = 2 + rand() * 40;
-
-      ctx.fillStyle = [
-
-        "rgba(74,29,23,.12)",
-
-        "rgba(232,125,68,.16)",
-
-        "rgba(120,48,28,.14)",
-
-        "rgba(255,164,91,.10)"
-
-      ][i % 4];
-
+    for(let i=0;i<5000;i++){
+      const x=rand()*2048,y=rand()*1024,r=3+rand()*65;
+      ctx.fillStyle=colors[i%4];
       ctx.beginPath();
-
-      ctx.ellipse(
-
-        x, y, r, r * (.3 + rand() * .6),
-
-        rand() * Math.PI, 0, Math.PI * 2
-
-      );
-
+      ctx.ellipse(x,y,r,r*(.25+rand()*.6),rand()*Math.PI,0,Math.PI*2);
       ctx.fill();
-
     }
 
-    // Кратеры.
-
-    for (let i = 0; i < 350; i++) {
-
-      const x = rand() * 1024;
-
-      const y = rand() * 512;
-
-      const r = 1 + rand() * 7;
-
-      ctx.strokeStyle = "rgba(255,177,110,.22)";
-
-      ctx.lineWidth = 1;
-
+    for(let i=0;i<900;i++){
+      const x=rand()*2048,y=rand()*1024,r=1+rand()*12;
+      ctx.strokeStyle="rgba(255,177,110,.23)";
+      ctx.lineWidth=1.5;
       ctx.beginPath();
-
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-
+      ctx.arc(x,y,r,0,Math.PI*2);
       ctx.stroke();
-
     }
 
-    const polar = ctx.createLinearGradient(0, 0, 0, 30);
+    const polar=ctx.createLinearGradient(0,0,0,65);
+    polar.addColorStop(0,"#f3d3ba");
+    polar.addColorStop(1,"rgba(230,170,140,0)");
+    ctx.fillStyle=polar;
+    ctx.fillRect(0,0,2048,65);
 
-    polar.addColorStop(0, "#f3d3ba");
+    const texture=new T.CanvasTexture(tex);
+    texture.colorSpace=T.SRGBColorSpace;
+    texture.wrapS=T.RepeatWrapping;
+    texture.anisotropy=renderer.capabilities.getMaxAnisotropy();
 
-    polar.addColorStop(1, "rgba(230,170,140,0)");
-
-    ctx.fillStyle = polar;
-
-    ctx.fillRect(0, 0, 1024, 30);
-
-    const texture = new T.CanvasTexture(textureCanvas);
-
-    texture.colorSpace = T.SRGBColorSpace;
-
-    texture.wrapS = T.RepeatWrapping;
-
-    planet = new T.Mesh(
-
-      new T.SphereGeometry(1, 96, 64),
-
-      new T.MeshStandardMaterial({
-
-        map: texture,
-
-        roughness: .95,
-
-        metalness: 0
-
-      })
-
+    const planet=new T.Mesh(
+      new T.SphereGeometry(1,128,96),
+      new T.MeshStandardMaterial({map:texture,roughness:.95,metalness:0})
     );
-
-    planet.rotation.z = -.2;
-
+    planet.rotation.z=-.2;
     scene.add(planet);
 
-    atmosphere = new T.Mesh(
-
-      new T.SphereGeometry(1.035, 64, 48),
-
+    const atmosphere=new T.Mesh(
+      new T.SphereGeometry(1.035,64,48),
       new T.ShaderMaterial({
-
-        uniforms: {
-
-          strength: { value: .4 }
-
-        },
-
-        vertexShader: `
-
+        uniforms:{strength:{value:.4}},
+        vertexShader:`
           varying vec3 vNormal;
-
           varying vec3 vView;
-
-          void main() {
-
-            vec4 mv = modelViewMatrix * vec4(position, 1.0);
-
-            vNormal = normalize(normalMatrix * normal);
-
-            vView = normalize(-mv.xyz);
-
-            gl_Position = projectionMatrix * mv;
-
+          void main(){
+            vec4 mv=modelViewMatrix*vec4(position,1.0);
+            vNormal=normalize(normalMatrix*normal);
+            vView=normalize(-mv.xyz);
+            gl_Position=projectionMatrix*mv;
           }
-
         `,
-
-        fragmentShader: `
-
+        fragmentShader:`
           uniform float strength;
-
           varying vec3 vNormal;
-
           varying vec3 vView;
-
-          void main() {
-
-            float rim = pow(
-
-              1.0 - abs(dot(
-
-                normalize(vNormal),
-
-                normalize(vView)
-
-              )), 3.0
-
-            );
-
-            gl_FragColor = vec4(
-
-              1.0, 0.22, 0.035, rim * strength
-
-            );
-
+          void main(){
+            float rim=pow(1.0-abs(dot(normalize(vNormal),normalize(vView))),3.0);
+            gl_FragColor=vec4(1.0,0.27,0.06,rim*strength);
           }
-
         `,
-
-        transparent: true,
-
-        blending: T.AdditiveBlending,
-
-        depthWrite: false
-
+        transparent:true,
+        blending:T.AdditiveBlending,
+        depthWrite:false
       })
-
     );
-
     scene.add(atmosphere);
 
-    function resize() {
-
-      const w = area.clientWidth;
-
-      const h = area.clientHeight;
-
-      if (!w || !h) return;
-
-      renderer.setSize(w, h);
-
-      camera.aspect = w / h;
-
-      camera.position.z = camera.aspect < 1
-
-        ? 4.2 / camera.aspect
-
-        : 4.2;
-
+    function resize(){
+      const w=area.clientWidth,h=area.clientHeight;
+      if(!w||!h) return;
+      renderer.setSize(w,h);
+      camera.aspect=w/h;
+      camera.position.z=camera.aspect<1 ? 4.2/camera.aspect : 4.2;
       camera.updateProjectionMatrix();
-
+      renderer.render(scene,camera);
     }
 
     new ResizeObserver(resize).observe(area);
-
     resize();
+    $("fallback").hidden=true;
 
-    $("fallback").hidden = true;
-
-    const clock = new T.Clock();
-
-    function render() {
-
-      requestAnimationFrame(render);
-
-      const dt = Math.min(clock.getDelta(), .05);
-
-      if (!document.hidden) {
-
-        planet.rotation.y += dt * .13;
-
-        atmosphere.material.uniforms.strength.value =
-
-          .35 + Math.min(progress / 20, 1) * .65;
-
-        renderer.render(scene, camera);
-
+    let last=performance.now();
+    function render(now){
+      const dt=Math.min((now-last)/1000,.05);
+      last=now;
+      if(!document.hidden){
+        if(!reducedMotion) planet.rotation.y+=dt*.13;
+        atmosphere.material.uniforms.strength.value=.35+Math.min(progress/20,1)*.65;
+        renderer.render(scene,camera);
       }
-
+      requestAnimationFrame(render);
     }
+    requestAnimationFrame(render);
+  }catch(error){
+    $("fallback").hidden=false;
+    console.warn("WebGL unavailable:",error);
+  }
+}
 
-    render();
+/* ===== ЗОЛОТАЯ КОСМИЧЕСКАЯ ПЫЛЬ ===== */
 
-  } catch (e) {
+function initDust(){
+  const canvas=$("dust");
+  const ctx=canvas.getContext("2d");
+  const particles=[];
+  let w=0,h=0;
 
-    $("fallback").hidden = false;
-
-    console.warn("WebGL unavailable:", e);
-
+  function resize(){
+    w=canvas.clientWidth;
+    h=canvas.clientHeight;
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=w*dpr;
+    canvas.height=h*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
   }
 
-}
-
-initPlanet();
-
-/* ---------- FORM ---------- */
-
-function validate() {
-
-  const amount = Number($("amount").value);
-
-  const validAmount =
-
-    Number.isInteger(amount) &&
-
-    amount >= 500 &&
-
-    amount <= 1000000;
-
-  $("amountError").hidden = validAmount;
-
-  $("amountError").textContent =
-
-    amount > 1000000
-
-      ? "Максимальная сумма — 1 000 000 ₽."
-
-      : "Минимальная сумма — 500 ₽.";
-
-  $("pay").disabled =
-
-    busy ||
-
-    !validAmount ||
-
-    !$("wish").value.trim() ||
-
-    !$("email").validity.valid ||
-
-    !$("email").value.trim() ||
-
-    !$("agree").checked;
-
-  document.querySelectorAll("[data-amount]").forEach(btn => {
-
-    btn.classList.toggle(
-
-      "active",
-
-      Number(btn.dataset.amount) === amount
-
-    );
-
-  });
-
-}
-
-document.querySelectorAll("[data-amount]").forEach(btn => {
-
-  btn.addEventListener("click", () => {
-
-    $("amount").value = btn.dataset.amount;
-
-    validate();
-
-  });
-
-});
-
-$("orderForm").addEventListener("input", () => {
-
-  $("counter").textContent =
-
-    $("wish").value.length + " / 120";
-
-  validate();
-
-});
-
-$("orderForm").addEventListener("change", validate);
-
-/* ---------- LEGAL MODALS ---------- */
-
-document.querySelectorAll("[data-doc]").forEach(btn => {
-
-  btn.addEventListener("click", () => {
-
-    $(btn.dataset.doc).showModal();
-
-  });
-
-});
-
-document.querySelectorAll("[data-close]").forEach(btn => {
-
-  btn.addEventListener("click", () => {
-
-    $(btn.dataset.close).close();
-
-  });
-
-});
-
-validate();
-
-/* ---------- PAYMENT ADAPTER ---------- */
-
-async function simulatePayment(order) {
-
-  /*
-
-    DEMO ONLY.
-
-    Реальная оплата и отправка email отсутствуют.
-
-    Для отдельного сайта с ЮKassa:
-
-    1. Создать заказ на сервере.
-
-    2. Создать платёж на сервере.
-
-    3. Перенаправить пользователя на страницу оплаты.
-
-    4. Проверить статус платежа на сервере.
-
-    5. Вернуть клиенту подтверждённый статус заказа.
-
-    Не размещайте секретные ключи ЮKassa
-
-    или токен бота в HTML.
-
-    Для цифровых товаров внутри Telegram Mini Apps
-
-    необходимо использовать Telegram Stars (XTR).
-
-    Сервер бота должен обрабатывать successful_payment.
-
-  */
-
-  await sleep(1000);
-
-  return {
-
-    success: true,
-
-    demo: true
-
-  };
-
-}
-
-/* ---------- WISH ANIMATION ---------- */
-
-async function flyWish(text) {
-
-  const ticket = $("ticket");
-
-  const area = $("planetArea").getBoundingClientRect();
-
-  ticket.textContent = text;
-
-  ticket.hidden = false;
-
-  const startX = innerWidth / 2;
-
-  const startY = Math.min(
-
-    innerHeight - 70,
-
-    $("pay").getBoundingClientRect().top + 20
-
-  );
-
-  const endX = area.left + area.width / 2;
-
-  const endY = area.top + area.height / 2;
-
-  const w = ticket.offsetWidth;
-
-  const h = ticket.offsetHeight;
-
-  const animation = ticket.animate([
-
-    {
-
-      transform:
-
-        `translate(${startX-w/2}px,${startY-h/2}px) scale(1)`,
-
-      opacity: 1
-
-    },
-
-    {
-
-      transform:
-
-        `translate(${startX-w/2-80}px,${startY-160}px) scale(.85)`,
-
-      opacity: 1,
-
-      offset: .5
-
-    },
-
-    {
-
-      transform:
-
-        `translate(${endX-w/2}px,${endY-h/2}px) scale(.05)`,
-
-      opacity: 0
-
+  new ResizeObserver(resize).observe(canvas);
+  resize();
+
+  for(let i=0;i<55;i++){
+    particles.push({
+      angle:Math.random()*Math.PI*2,
+      radius:.36+Math.random()*.18,
+      size:.5+Math.random()*1.5,
+      speed:.08+Math.random()*.15,
+      phase:Math.random()*Math.PI*2
+    });
+  }
+
+  function draw(time){
+    if(!document.hidden){
+      ctx.clearRect(0,0,w,h);
+      const t=reducedMotion?0:time/1000;
+      for(const p of particles){
+        const a=p.angle+t*p.speed;
+        const x=w/2+Math.cos(a)*w*p.radius;
+        const y=h/2+Math.sin(a)*h*.25-Math.cos(a)*h*.12;
+        const alpha=.25+.35*(1+Math.sin(t*1.5+p.phase))/2;
+        ctx.beginPath();
+        ctx.fillStyle=`rgba(255,191,113,${alpha})`;
+        ctx.shadowColor="#ff8a38";
+        ctx.shadowBlur=7;
+        ctx.arc(x,y,p.size,0,Math.PI*2);
+        ctx.fill();
+      }
     }
+    if(!reducedMotion) requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+}
 
-  ], {
+/* ===== ФОРМА ===== */
 
-    duration: 1800,
+function validate(){
+  const amount=Number($("amount").value);
+  const validAmount=Number.isInteger(amount)&&amount>=500&&amount<=1000000;
 
-    easing: "ease-in-out",
+  $("amountError").hidden=validAmount;
+  $("amountError").textContent=amount>1000000
+    ? "Максимальная сумма — 1 000 000 ₽."
+    : "Минимальная сумма — 500 ₽.";
 
-    fill: "forwards"
+  $("pay").disabled=busy||!validAmount||!$("wish").value.trim()||
+    !$("email").validity.valid||!$("email").value.trim()||!$("agree").checked;
 
+  document.querySelectorAll("[data-amount]").forEach(btn=>{
+    btn.classList.toggle("active",Number(btn.dataset.amount)===amount);
+  });
+}
+
+document.querySelectorAll("[data-amount]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    $("amount").value=btn.dataset.amount;
+    validate();
+  });
+});
+
+$("orderForm").addEventListener("input",()=>{
+  $("counter").textContent=$("wish").value.length+" / 120";
+  validate();
+});
+$("orderForm").addEventListener("change",validate);
+
+document.querySelectorAll("[data-doc]").forEach(btn=>{
+  btn.addEventListener("click",()=>$(btn.dataset.doc).showModal());
+});
+document.querySelectorAll("[data-close]").forEach(btn=>{
+  btn.addEventListener("click",()=>$(btn.dataset.close).close());
+});
+
+/* ===== ДЕМОНСТРАЦИОННАЯ ОПЛАТА ===== */
+
+// Реальные платежи здесь не выполняются.
+// Для настоящих продаж необходим сервер и подтверждение платежа.
+// Для цифрового контента внутри Telegram используются Telegram Stars.
+
+async function simulatePayment(order){
+  await sleep(800);
+  return {success:true,demo:true};
+}
+
+/* ===== АНИМАЦИЯ ОТПРАВКИ ЖЕЛАНИЯ ===== */
+
+async function flyWish(text,amount){
+  const ticket=$("ticket");
+  const area=$("planetArea").getBoundingClientRect();
+
+  ticket.textContent=text;
+  ticket.hidden=false;
+
+  const startX=innerWidth/2;
+  const startY=Math.min(innerHeight-70,$("pay").getBoundingClientRect().top+20);
+  const endX=area.left+area.width/2;
+  const endY=area.top+area.height/2;
+  const w=ticket.offsetWidth,h=ticket.offsetHeight;
+
+  const animation=ticket.animate([
+    {transform:`translate(${startX-w/2}px,${startY-h/2}px) scale(1)`,opacity:1},
+    {transform:`translate(${startX-w/2-65}px,${startY-150}px) scale(.85)`,opacity:1,offset:.5},
+    {transform:`translate(${endX-w/2}px,${endY-h/2}px) scale(.05)`,opacity:0}
+  ],{
+    duration:reducedMotion?1:1800,
+    easing:"ease-in-out",fill:"forwards"
   });
 
   await animation.finished;
-
-  ticket.hidden = true;
-
+  ticket.hidden=true;
   animation.cancel();
 
-  progress = Math.min(progress + 1, 1000);
-
-  storage.set("mars_progress", progress);
-
+  progress++;
+  storage.set("mars_progress",progress);
+  addOrderAmount(amount);
   updateGlow();
 
-  const flash = $("flash").animate([
+  $("planetArea").classList.remove("energy-burst");
+  void $("planetArea").offsetWidth;
+  $("planetArea").classList.add("energy-burst");
 
-    { opacity: 0 },
+  const flash=$("flash").animate([
+    {opacity:0},{opacity:1,offset:.18},{opacity:0}
+  ],{duration:900});
 
-    { opacity: 1, offset: .18 },
+  try{tg?.HapticFeedback?.notificationOccurred("success");}catch{}
 
-    { opacity: 0 }
-
-  ], {
-
-    duration: 900
-
-  });
-
-  try {
-
-    tg?.HapticFeedback?.notificationOccurred("success");
-
-  } catch {}
-
-  $("success").hidden = false;
-
-  await sleep(1900);
-
-  $("success").hidden = true;
-
+  $("success").hidden=false;
+  await sleep(1600);
+  $("success").hidden=true;
   await flash.finished;
-
+  $("planetArea").classList.remove("energy-burst");
 }
 
-$("orderForm").addEventListener("submit", async e => {
-
+$("orderForm").addEventListener("submit",async e=>{
   e.preventDefault();
-
   validate();
 
-  if ($("pay").disabled || !$("orderForm").reportValidity()) {
+  if($("pay").disabled||!$("orderForm").reportValidity()) return;
 
-    return;
-
-  }
-
-  busy = true;
-
+  busy=true;
   validate();
 
-  currentWish = $("wish").value.trim();
+  currentWish=$("wish").value.trim();
+  currentName=getName();
+  currentDate=new Date().toLocaleDateString("ru-RU");
 
-  currentName = getName();
-
-  currentDate = new Date().toLocaleDateString("ru-RU");
-
-  const order = {
-
-    wish: currentWish,
-
-    email: $("email").value.trim(),
-
-    amount: Number($("amount").value)
-
+  const order={
+    wish:currentWish,
+    email:$("email").value.trim(),
+    amount:Number($("amount").value)
   };
 
-  $("pay").textContent = "Обработка заказа...";
+  $("pay").textContent="Обработка заказа...";
 
-  try {
+  try{
+    const result=await simulatePayment(order);
+    if(!result.success) throw new Error("Payment failed");
 
-    const result = await simulatePayment(order);
-
-    if (!result.success) {
-
-      throw new Error("Payment failed");
-
-    }
-
-    $("planetArea").scrollIntoView({
-
-      behavior: "smooth",
-
-      block: "center"
-
-    });
-
+    $("planetArea").scrollIntoView({behavior:reducedMotion?"auto":"smooth",block:"center"});
     await sleep(350);
-
-    await flyWish(currentWish);
-
+    await flyWish(currentWish,order.amount);
     await showCertificate();
 
-    $("wish").value = "";
-
-    $("agree").checked = false;
-
-    $("counter").textContent = "0 / 120";
-
-  } catch (error) {
-
-    $("ticket").hidden = true;
-
-    $("success").hidden = true;
-
+    $("wish").value="";
+    $("agree").checked=false;
+    $("counter").textContent="0 / 120";
+  }catch(error){
+    $("ticket").hidden=true;
+    $("success").hidden=true;
     alert("Не удалось завершить операцию. Попробуйте ещё раз.");
-
     console.error(error);
-
-  } finally {
-
-    busy = false;
-
-    $("pay").textContent = "Отправить желание на Марс";
-
+  }finally{
+    busy=false;
+    $("pay").textContent="Отправить желание на Марс";
     validate();
-
   }
-
 });
 
-/* ---------- CERTIFICATE ---------- */
+/* ===== СЕРТИФИКАТ certificate.PNG ===== */
 
-// Координаты в процентах от размеров шаблона.
-
-// Замените значения после настройки через ползунки.
-
-const DEFAULT_COORDS = {
-
-  name: { x: 50, y: 43 },
-
-  wish: { x: 50, y: 57 },
-
-  date: { x: 19, y: 88 }
-
+const DEFAULT_COORDS={
+  name:{x:50,y:43},
+  wish:{x:50,y:57},
+  date:{x:19,y:88}
 };
 
-let coords = storage.get(
-
-  "mars_coords",
-
-  structuredClone(DEFAULT_COORDS)
-
-);
-
-const certCanvas = $("certificateCanvas");
-
-const certCtx = certCanvas.getContext("2d");
-
+let coords=storage.get("mars_coords",structuredClone(DEFAULT_COORDS));
+const certCanvas=$("certificateCanvas");
+const certCtx=certCanvas.getContext("2d");
 let templatePromise;
 
-function loadTemplate() {
+function loadTemplate(){
+  if(templatePromise) return templatePromise;
 
-  if (templatePromise) return templatePromise;
-
-  templatePromise = new Promise(resolve => {
-
-    const img = new Image();
-
-    img.onload = () => resolve(img);
-
-    img.onerror = () => resolve(null);
-
-    img.src = "./certificate.png";
-
+  templatePromise=new Promise(resolve=>{
+    const img=new Image();
+    img.onload=()=>resolve(img);
+    img.onerror=()=>resolve(null);
+    img.src="./certificate.PNG";
   });
 
   return templatePromise;
-
 }
 
-function drawFallback(ctx, w, h) {
+function drawFallback(ctx,w,h){
+  const gradient=ctx.createLinearGradient(0,0,w,h);
+  gradient.addColorStop(0,"#27142c");
+  gradient.addColorStop(.5,"#5b251b");
+  gradient.addColorStop(1,"#160e1e");
+  ctx.fillStyle=gradient;
+  ctx.fillRect(0,0,w,h);
 
-  const gradient = ctx.createLinearGradient(0, 0, w, h);
+  ctx.strokeStyle="#d7a368";
+  ctx.lineWidth=6;
+  ctx.strokeRect(30,30,w-60,h-60);
+  ctx.lineWidth=2;
+  ctx.strokeRect(48,48,w-96,h-96);
 
-  gradient.addColorStop(0, "#27142c");
-
-  gradient.addColorStop(.5, "#5b251b");
-
-  gradient.addColorStop(1, "#160e1e");
-
-  ctx.fillStyle = gradient;
-
-  ctx.fillRect(0, 0, w, h);
-
-  ctx.strokeStyle = "#d7a368";
-
-  ctx.lineWidth = 6;
-
-  ctx.strokeRect(30, 30, w-60, h-60);
-
-  ctx.lineWidth = 2;
-
-  ctx.strokeRect(48, 48, w-96, h-96);
-
-  ctx.textAlign = "center";
-
-  ctx.fillStyle = "#f8d7a5";
-
-  ctx.font = `bold ${w*.047}px Georgia`;
-
-  ctx.fillText("МАРСИАНСКИЙ СЕРТИФИКАТ", w/2, h*.18);
-
-  ctx.font = `${w*.025}px Georgia`;
-
-  ctx.fillText("Подтверждает", w/2, h*.34);
-
-  ctx.textAlign = "left";
-
-  ctx.fillText("Дата", w*.08, h*.88);
-
+  ctx.textAlign="center";
+  ctx.textBaseline="alphabetic";
+  ctx.fillStyle="#f8d7a5";
+  ctx.font=`bold ${w*.047}px Georgia`;
+  ctx.fillText("МАРСИАНСКИЙ СЕРТИФИКАТ",w/2,h*.18);
+  ctx.font=`${w*.025}px Georgia`;
+  ctx.fillText("Подтверждает",w/2,h*.34);
+  ctx.textAlign="left";
+  ctx.fillText("Дата",w*.08,h*.88);
 }
 
-function wrapText(ctx, text, maxWidth) {
+function wrapText(ctx,text,maxWidth){
+  const words=String(text).split(/\s+/);
+  const lines=[];
+  let line="";
 
-  const words = String(text).split(/\s+/);
-
-  const lines = [];
-
-  let line = "";
-
-  for (let word of words) {
-
-    const test = line ? line + " " + word : word;
-
-    if (ctx.measureText(test).width <= maxWidth) {
-
-      line = test;
-
+  for(const word of words){
+    const test=line?line+" "+word:word;
+    if(ctx.measureText(test).width<=maxWidth){
+      line=test;
       continue;
-
     }
-
-    if (line) lines.push(line);
-
-    line = "";
-
-    // Перенос длинных слов без пробелов.
-
-    for (const ch of word) {
-
-      if (ctx.measureText(line + ch).width > maxWidth && line) {
-
+    if(line) lines.push(line);
+    line="";
+    for(const ch of word){
+      if(ctx.measureText(line+ch).width>maxWidth&&line){
         lines.push(line);
-
-        line = "";
-
+        line="";
       }
-
-      line += ch;
-
+      line+=ch;
     }
-
   }
-
-  if (line) lines.push(line);
-
+  if(line) lines.push(line);
   return lines;
-
 }
 
-function drawTextBlock(text, pos, size, maxWidth, maxLines) {
+function drawTextBlock(text,pos,size,maxWidth,maxLines){
+  const ctx=certCtx,w=certCanvas.width,h=certCanvas.height;
+  let fontSize=size,lines;
 
-  const ctx = certCtx;
+  do{
+    ctx.font=`bold ${fontSize}px Georgia, serif`;
+    lines=wrapText(ctx,text,maxWidth);
+    if(lines.length<=maxLines) break;
+    fontSize-=2;
+  }while(fontSize>12);
 
-  const w = certCanvas.width;
+  ctx.fillStyle="#fff2d6";
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  ctx.shadowColor="#160b08";
+  ctx.shadowBlur=5;
 
-  const h = certCanvas.height;
-
-  let fontSize = size;
-
-  let lines;
-
-  do {
-
-    ctx.font = `bold ${fontSize}px Georgia, serif`;
-
-    lines = wrapText(ctx, text, maxWidth);
-
-    if (lines.length <= maxLines) break;
-
-    fontSize -= 2;
-
-  } while (fontSize > 16);
-
-  ctx.fillStyle = "#fff2d6";
-
-  ctx.textAlign = "center";
-
-  ctx.textBaseline = "middle";
-
-  ctx.shadowColor = "#160b08";
-
-  ctx.shadowBlur = 5;
-
-  const lineHeight = fontSize * 1.25;
-
-  const x = w * pos.x / 100;
-
-  const y = h * pos.y / 100;
-
-  lines.forEach((line, i) => {
-
-    ctx.fillText(line, x, y + i * lineHeight);
-
-  });
-
-  ctx.shadowBlur = 0;
-
+  const x=w*pos.x/100,y=h*pos.y/100;
+  const lineHeight=fontSize*1.25;
+  lines.forEach((line,i)=>ctx.fillText(line,x,y+i*lineHeight));
+  ctx.shadowBlur=0;
 }
 
-async function drawCertificate() {
+async function drawCertificate(){
+  const img=await loadTemplate();
+  certCanvas.width=img?img.naturalWidth:1600;
+  certCanvas.height=img?img.naturalHeight:1100;
+  const w=certCanvas.width,h=certCanvas.height;
 
-  const img = await loadTemplate();
+  $("imageWarning").hidden=!!img;
+  if(img) certCtx.drawImage(img,0,0,w,h);
+  else drawFallback(certCtx,w,h);
 
-  const ctx = certCtx;
-
-  certCanvas.width = img ? img.naturalWidth : 1600;
-
-  certCanvas.height = img ? img.naturalHeight : 1100;
-
-  const w = certCanvas.width;
-
-  const h = certCanvas.height;
-
-  $("imageWarning").hidden = !!img;
-
-  if (img) {
-
-    ctx.drawImage(img, 0, 0, w, h);
-
-  } else {
-
-    drawFallback(ctx, w, h);
-
-  }
-
-  drawTextBlock(
-
-    currentName,
-
-    coords.name,
-
-    w*.038,
-
-    w*.78,
-
-    2
-
-  );
-
-  drawTextBlock(
-
-    currentWish,
-
-    coords.wish,
-
-    w*.029,
-
-    w*.76,
-
-    5
-
-  );
-
-  drawTextBlock(
-
-    currentDate,
-
-    coords.date,
-
-    w*.023,
-
-    w*.24,
-
-    1
-
-  );
-
+  drawTextBlock(currentName,coords.name,w*.038,w*.78,2);
+  drawTextBlock(currentWish,coords.wish,w*.029,w*.76,5);
+  drawTextBlock(currentDate,coords.date,w*.023,w*.24,1);
 }
 
-async function showCertificate() {
-
+async function showCertificate(){
   await drawCertificate();
-
-  if (!$("certificate").open) {
-
-    $("certificate").showModal();
-
-  }
-
+  if(!$("certificate").open) $("certificate").showModal();
 }
 
-$("download").addEventListener("click", () => {
-
-  certCanvas.toBlob(blob => {
-
-    if (!blob) {
-
+$("download").addEventListener("click",()=>{
+  certCanvas.toBlob(blob=>{
+    if(!blob){
       alert("Не удалось сформировать PNG.");
-
       return;
-
     }
-
-    const url = URL.createObjectURL(blob);
-
-    const a = document.createElement("a");
-
-    a.href = url;
-
-    a.download = "mars-certificate.png";
-
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url;
+    a.download="mars-certificate.png";
     document.body.appendChild(a);
-
     a.click();
-
     a.remove();
-
-    setTimeout(() => URL.revokeObjectURL(url), 30000);
-
-  }, "image/png");
-
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  },"image/png");
 });
 
-/* ---------- COORDINATE EDITOR ---------- */
+/* ===== РЕДАКТОР КООРДИНАТ ===== */
 
-const labels = {
+const labels={name:"Имя",wish:"Желание",date:"Дата"};
 
-  name: "Имя",
-
-  wish: "Желание",
-
-  date: "Дата"
-
-};
-
-function refreshConfig() {
-
-  $("configOutput").textContent =
-
-    "const DEFAULT_COORDS = " +
-
-    JSON.stringify(coords, null, 2) +
-
-    ";";
-
+function refreshConfig(){
+  $("configOutput").textContent="const DEFAULT_COORDS = "+JSON.stringify(coords,null,2)+";";
 }
 
-function buildSliders() {
-
-  const container = $("sliders");
-
+function buildSliders(){
+  const container=$("sliders");
   container.replaceChildren();
 
-  for (const key of ["name", "wish", "date"]) {
+  for(const key of ["name","wish","date"]){
+    const section=document.createElement("div");
+    section.className="field";
 
-    const section = document.createElement("div");
-
-    section.className = "field";
-
-    const heading = document.createElement("strong");
-
-    heading.textContent = labels[key];
-
+    const heading=document.createElement("strong");
+    heading.textContent=labels[key];
     section.appendChild(heading);
 
-    for (const axis of ["x", "y"]) {
+    for(const axis of ["x","y"]){
+      const label=document.createElement("label");
+      const range=document.createElement("input");
 
-      const label = document.createElement("label");
+      label.className="small";
+      label.textContent=`${axis.toUpperCase()}: ${coords[key][axis]}%`;
 
-      const range = document.createElement("input");
+      range.type="range";
+      range.min=0;
+      range.max=100;
+      range.step=.5;
+      range.value=coords[key][axis];
 
-      label.className = "small";
-
-      label.textContent =
-
-        `${axis.toUpperCase()}: ${coords[key][axis]}%`;
-
-      range.type = "range";
-
-      range.min = 0;
-
-      range.max = 100;
-
-      range.step = .5;
-
-      range.value = coords[key][axis];
-
-      range.addEventListener("input", () => {
-
-        coords[key][axis] = Number(range.value);
-
-        label.textContent =
-
-          `${axis.toUpperCase()}: ${range.value}%`;
-
-        storage.set("mars_coords", coords);
-
+      range.addEventListener("input",()=>{
+        coords[key][axis]=Number(range.value);
+        label.textContent=`${axis.toUpperCase()}: ${range.value}%`;
+        storage.set("mars_coords",coords);
         refreshConfig();
-
-        if ($("certificate").open) {
-
-          drawCertificate();
-
-        }
-
+        if($("certificate").open) drawCertificate();
       });
 
-      section.append(label, range);
-
+      section.append(label,range);
     }
-
     container.appendChild(section);
-
   }
-
   refreshConfig();
-
 }
 
-$("settingsToggle").addEventListener("click", () => {
-
-  $("settings").hidden = !$("settings").hidden;
-
-  $("settingsToggle").setAttribute(
-
-    "aria-expanded",
-
-    String(!$("settings").hidden)
-
-  );
-
-  if (!$("settings").hidden) {
-
-    $("settings").scrollIntoView({
-
-      behavior: "smooth"
-
-    });
-
-  }
-
+$("settingsToggle").addEventListener("click",()=>{
+  $("settings").hidden=!$("settings").hidden;
+  $("settingsToggle").setAttribute("aria-expanded",String(!$("settings").hidden));
+  if(!$("settings").hidden) $("settings").scrollIntoView({behavior:"smooth"});
 });
 
-$("preview").addEventListener("click", async () => {
-
-  currentName = getName();
-
-  currentWish =
-
-    $("wish").value.trim() ||
-
-    "Пусть моё желание сбудется!";
-
-  currentDate = new Date().toLocaleDateString("ru-RU");
-
+$("preview").addEventListener("click",async()=>{
+  currentName=getName();
+  currentWish=$("wish").value.trim()||"Пусть моё желание сбудется!";
+  currentDate=new Date().toLocaleDateString("ru-RU");
   await showCertificate();
-
 });
 
-$("copyConfig").addEventListener("click", async () => {
-
-  const text = $("configOutput").textContent;
-
-  try {
-
+$("copyConfig").addEventListener("click",async()=>{
+  const text=$("configOutput").textContent;
+  try{
     await navigator.clipboard.writeText(text);
-
-    $("copyConfig").textContent = "Скопировано";
-
-  } catch {
-
-    const range = document.createRange();
-
+    $("copyConfig").textContent="Скопировано";
+    setTimeout(()=>$("copyConfig").textContent="Скопировать",1800);
+  }catch{
+    const range=document.createRange();
     range.selectNodeContents($("configOutput"));
-
-    const selection = window.getSelection();
-
+    const selection=window.getSelection();
     selection.removeAllRanges();
-
     selection.addRange(range);
-
     alert("Координаты выделены. Скопируйте их вручную.");
-
   }
-
 });
 
-$("resetConfig").addEventListener("click", () => {
-
-  coords = structuredClone(DEFAULT_COORDS);
-
-  storage.set("mars_coords", coords);
-
+$("resetConfig").addEventListener("click",()=>{
+  coords=structuredClone(DEFAULT_COORDS);
+  storage.set("mars_coords",coords);
   buildSliders();
-
 });
+
+/* ===== ЗАПУСК ===== */
 
 buildSliders();
+updateRank();
+updateGlow();
+validate();
+initPlanet();
+initDust();
 
 </script>
-
 </body>
-
 </html>
