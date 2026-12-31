@@ -1,1134 +1,1742 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080611">
-<title>Mars Wishes</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0d19">
+  <meta name="color-scheme" content="dark">
+  <title>MARS WISHES</title>
 
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
-<style>
-*{box-sizing:border-box}
-:root{
-  color-scheme:dark;
-  --bg:#080611;
-  --gold:#ffc477;
-  --orange:#ff6538;
-  --text:#fff4e8;
-  --muted:#aaa1b9;
-  --border:rgba(255,200,150,.17);
-}
-body{
-  margin:0;
-  min-height:100vh;
-  background:var(--bg);
-  color:var(--text);
-  font-family:system-ui,-apple-system,sans-serif;
-}
-button,input,textarea{font:inherit}
-button{cursor:pointer;color:inherit}
-button:disabled{opacity:.45;cursor:not-allowed}
-[hidden]{display:none!important}
-#stars{
-  position:fixed;inset:0;pointer-events:none;z-index:-1;
-  background:
-    radial-gradient(ellipse at 50% 18%,#512019 0%,transparent 42%),
-    radial-gradient(ellipse at 10% 70%,#21152e,transparent 55%),
-    radial-gradient(ellipse at 90% 90%,#111a35,transparent 55%),
-    #080611;
-}
-#stars:after{
-  content:"";position:absolute;inset:0;
-  background-image:
-    radial-gradient(1px 1px at 20px 30px,#fff,transparent),
-    radial-gradient(1px 1px at 80px 90px,#c5b7e8,transparent),
-    radial-gradient(2px 2px at 140px 60px,#aaaaff,transparent);
-  background-size:173px 157px,227px 193px,311px 263px;
-  animation:twinkle 5s ease-in-out infinite alternate;
-}
-@keyframes twinkle{from{opacity:.3}to{opacity:.85}}
-main{width:min(100%,560px);margin:auto;padding:12px 16px 20px}
-header{text-align:center;padding:22px 0 0}
-header h1{
-  margin:0;font-size:clamp(26px,7vw,40px);
-  letter-spacing:.12em;font-weight:850;
-  background:linear-gradient(110deg,#b87338,#fff0c8,#ffb965,#fff1d7);
-  background-clip:text;-webkit-background-clip:text;color:transparent;
-}
-header p{margin:5px 0;color:var(--muted);font-size:14px}
-#planetArea{
-  position:relative;width:100%;height:clamp(220px,58vw,320px);
-  overflow:hidden;isolation:isolate;
-}
-#glow{
-  position:absolute;top:50%;left:50%;width:85%;max-width:330px;
-  aspect-ratio:1;transform:translate(-50%,-50%);
-  border-radius:50%;pointer-events:none;
-  background:radial-gradient(circle,transparent 28%,#ff9c4b33 43%,#ff4d1c55 52%,#a5261822 63%,transparent 75%);
-  filter:blur(7px);
-}
-#fallback{
-  position:absolute;top:50%;left:50%;width:min(62%,240px);
-  aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
-  background:
-    radial-gradient(circle at 28% 25%,#ffb16a,transparent 45%),
-    radial-gradient(circle at 65% 65%,#873321,transparent 35%),
-    radial-gradient(circle at 30% 40%,#ce6139,#682115 70%,#210a0a);
-  box-shadow:0 0 45px #ff542b88,inset -20px -15px 35px #210a0a;
-}
-#planetCanvas,#flash,#dust{position:absolute;inset:0;width:100%;height:100%}
-#planetCanvas{z-index:2;filter:drop-shadow(0 0 12px #ff5d2933)}
-#planetCanvas canvas{display:block;width:100%;height:100%}
-#dust{z-index:3;pointer-events:none}
-#planetArea:before,#planetArea:after{
-  content:"";position:absolute;pointer-events:none;
-  left:50%;top:50%;width:88%;height:39%;border-radius:50%;
-  transform:translate(-50%,-50%) rotate(-18deg);
-}
-#planetArea:before{
-  z-index:1;border:1px solid #ffb66b55;
-  box-shadow:0 0 16px #ff733333;
-}
-#planetArea:after{
-  z-index:3;width:94%;height:44%;
-  border:1px solid transparent;border-bottom-color:#ffd39388;
-  border-left-color:#ff8b3c44;
-  filter:drop-shadow(0 0 5px #ff773a);
-  animation:shimmer 4s ease-in-out infinite alternate;
-}
-@keyframes shimmer{from{opacity:.3}to{opacity:1}}
-#flash{
-  z-index:4;pointer-events:none;opacity:0;
-  background:radial-gradient(circle,#fff4bd,#ff632d99 30%,transparent 70%);
-}
-#planetArea.energy-burst #glow{animation:burst 1.3s ease-out}
-@keyframes burst{
-  0%{transform:translate(-50%,-50%) scale(.8)}
-  35%{transform:translate(-50%,-50%) scale(1.4)}
-  100%{transform:translate(-50%,-50%) scale(1)}
-}
-.rank-panel{
-  --rank-color:#ffb967;
-  position:relative;overflow:hidden;padding:14px 16px;margin:0 0 12px;
-  border:1px solid #ffb66b44;border-radius:17px;
-  background:radial-gradient(ellipse at top left,#60311f55,transparent 65%),
-    linear-gradient(135deg,#211725,#100e1c);
-  box-shadow:0 8px 28px #0005,inset 0 1px 0 #ffe2ba18;
-}
-.rank-top{display:flex;align-items:center;gap:10px}
-.rank-emblem{
-  display:grid;place-items:center;flex-shrink:0;
-  width:43px;height:43px;border-radius:13px;
-  color:var(--rank-color);font-size:27px;
-  border:1px solid #ffbc7466;
-  background:linear-gradient(145deg,#603421,#251923);
-  box-shadow:0 0 18px #ff8c3922;
-}
-.rank-info{flex:1;min-width:0}
-.rank-caption{font-size:9px;letter-spacing:.14em;color:#c9ad9d}
-#rankName{margin-top:3px;font-size:19px;font-weight:750;color:var(--rank-color)}
-#rankTotal{font-size:15px;font-weight:700;color:#ffe4bc;white-space:nowrap}
-.rank-track{
-  height:7px;margin-top:13px;border-radius:20px;overflow:hidden;background:#ffffff12;
-}
-#rankFill{
-  width:0;height:100%;border-radius:inherit;
-  background:linear-gradient(90deg,#d85127,#ffad50,#ffe6a5);
-  box-shadow:0 0 12px #ffb34c;
-  transition:width .9s cubic-bezier(.2,.7,.2,1);
-}
-.rank-bottom{
-  display:flex;justify-content:space-between;gap:8px;
-  margin-top:7px;font-size:11px;color:#bca8a6;
-}
-.rank-panel.level-up{animation:unlock 1.5s ease-out}
-@keyframes unlock{
-  0%,100%{box-shadow:0 0 0 transparent}
-  30%{box-shadow:0 0 32px #ffb34c99}
-}
-.panel{
-  padding:16px;background:linear-gradient(145deg,#211827ed,#100e1bed);
-  border:1px solid var(--border);border-radius:18px;
-  backdrop-filter:blur(14px);box-shadow:0 12px 35px #0004;
-}
-label,.field-label{display:block;font-weight:600;margin:0 0 7px}
-.field-label{font-size:14px;color:#ded5e8}
-.field{margin-bottom:13px}
-input:not([type=checkbox]):not([type=range]),textarea{
-  width:100%;border:1px solid var(--border);border-radius:10px;
-  padding:10px 12px;color:var(--text);background:#100d1c;outline:none;
-}
-input:focus,textarea:focus{border-color:var(--orange)}
-textarea{resize:vertical;min-height:76px}
-.small{font-size:12px;color:var(--muted)}
-#counter{text-align:right}
-.amounts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
-.amounts button,.secondary{
-  border:1px solid var(--border);border-radius:10px;
-  background:#21192d;padding:9px 4px;
-}
-.amounts button{font-size:14px;white-space:nowrap}
-.amounts button.active{background:#5a291f;border-color:var(--orange);color:#ffd2b7}
-#amountError{color:#ff9b87;font-size:13px;margin-top:5px}
-.check{
-  display:flex;align-items:flex-start;gap:8px;font-size:12px;
-  font-weight:400;line-height:1.45;margin-bottom:12px;
-}
-.check input{flex-shrink:0;width:18px;height:18px;margin:2px 0 0;accent-color:var(--orange)}
-a,.link{color:var(--gold);text-decoration:underline;cursor:pointer}
-.link{background:none;border:0;padding:0;font-size:inherit}
-.primary{
-  width:100%;border:0;border-radius:12px;
-  background:linear-gradient(110deg,#ffad51,#f45a30 70%,#d93c29);
-  color:white;padding:13px;font-weight:750;
-  box-shadow:0 5px 25px #ff502b35;transition:transform .2s;
-}
-.primary:not(:disabled):active{transform:scale(.98)}
-footer{margin-top:12px;font-size:12px;color:var(--muted);line-height:1.6;text-align:center}
-.legal-spoiler{
-  border:1px solid var(--border);border-radius:12px;
-  background:rgba(20,15,31,.55);overflow:hidden;
-}
-.legal-spoiler summary{
-  display:flex;justify-content:center;align-items:center;gap:7px;
-  padding:11px 12px;cursor:pointer;list-style:none;color:var(--muted);
-}
-.legal-spoiler summary::-webkit-details-marker{display:none}
-.legal-spoiler summary:after{content:"▾"}
-.legal-spoiler[open] summary:after{transform:rotate(180deg)}
-.legal-content{padding:12px;border-top:1px solid var(--border);overflow-wrap:anywhere}
-.legal-links{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 12px;margin-top:8px}
-#settingsToggle{
-  position:absolute;top:6px;right:8px;z-index:10;opacity:.45;
-  font-size:10px;border:1px solid var(--border);background:#171020;
-  border-radius:7px;padding:5px 7px;
-}
-#settingsToggle:hover,#settingsToggle:focus{opacity:1}
-#settings{margin:10px 0;padding:14px;border:1px solid var(--border);border-radius:14px;background:#1c1429}
-#settings input[type=range]{width:100%}
-#configOutput{font-family:monospace;white-space:pre-wrap;font-size:12px;overflow-wrap:anywhere}
-dialog{
-  width:min(94vw,600px);max-height:88vh;overflow:auto;color:var(--text);
-  background:#181222;border:1px solid #514052;border-radius:18px;padding:18px;
-}
-dialog::backdrop{background:#000b}
-.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.dialog-head h2{font-size:20px;margin:0}
-.close{background:#302338;border:0;border-radius:50%;width:34px;height:34px;flex-shrink:0}
-.legal{font-size:14px;line-height:1.6;overflow-wrap:anywhere}
-.legal h3{color:var(--gold);margin-bottom:5px}
-#certificateCanvas{display:block;width:100%;height:auto;margin:15px 0;border-radius:8px}
-#ticket{
-  position:fixed;z-index:40;left:0;top:0;max-width:210px;
-  padding:12px 18px;border:1px solid #ffda94;border-radius:12px;
-  background:linear-gradient(135deg,#ffbd65,#ec4a23);color:#281006;
-  font-weight:700;text-align:center;overflow-wrap:anywhere;
-  box-shadow:0 0 25px #ff6b24;pointer-events:none;
-}
-#success{
-  position:fixed;inset:0;z-index:35;display:grid;place-items:center;
-  text-align:center;pointer-events:none;padding:24px;
-  font-size:clamp(28px,7vw,48px);font-weight:900;color:#fff2d3;
-  text-shadow:0 0 22px #ff4b1c,0 0 50px #ff4b1c;
-}
-@media(max-width:360px){
-  main{padding:8px 10px 12px}
-  .panel{padding:12px}
-  .amounts button{font-size:12px}
-  .rank-panel{padding:10px}
-}
-@media(prefers-reduced-motion:reduce){
-  *,*:before,*:after{
-    animation-duration:.01ms!important;
-    animation-iteration-count:1!important;
-    transition-duration:.01ms!important;
-    scroll-behavior:auto!important;
-  }
-}
-</style>
+  <style>
+    :root {
+      --bg: #0d0d19;
+      --card: rgba(29, 25, 41, .88);
+      --field: #12121f;
+      --text: #fff6ed;
+      --muted: #b5b0c2;
+      --gold: #ffd399;
+      --orange: #ff793e;
+      --border: rgba(255, 205, 159, .22);
+      --error: #ffaaa2;
+      --radius: 23px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      background:
+        radial-gradient(ellipse at 50% 8%, #381b20 0%, transparent 31%),
+        radial-gradient(ellipse at 8% 65%, #21172d 0%, transparent 48%),
+        radial-gradient(ellipse at 100% 85%, #14253b 0%, transparent 40%),
+        var(--bg);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      background-image:
+        radial-gradient(1px 1px at 12% 8%, #e5d8cd 95%, transparent),
+        radial-gradient(1px 1px at 82% 12%, #e5d8cd 95%, transparent),
+        radial-gradient(1px 1px at 27% 31%, #e5d8cd 95%, transparent),
+        radial-gradient(1px 1px at 91% 42%, #e5d8cd 95%, transparent),
+        radial-gradient(1px 1px at 45% 65%, #e5d8cd 95%, transparent),
+        radial-gradient(1px 1px at 7% 79%, #e5d8cd 95%, transparent);
+      background-size: 420px 510px;
+      opacity: .42;
+    }
+
+    button, input, textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      color: inherit;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: .55;
+    }
+
+    button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .app {
+      width: min(100%, 680px);
+      margin: 0 auto;
+      padding: 18px 16px max(32px, env(safe-area-inset-bottom));
+    }
+
+    .hero {
+      text-align: center;
+      position: relative;
+    }
+
+    .brand {
+      margin: 0;
+      font-size: clamp(34px, 8.5vw, 57px);
+      font-weight: 900;
+      letter-spacing: .12em;
+      line-height: 1.15;
+      color: var(--gold);
+      background: linear-gradient(110deg, #fff0c7, #ffbb70, #ffe6b0);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 35px rgba(255, 155, 75, .12);
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: clamp(16px, 4.2vw, 23px);
+      font-weight: 600;
+    }
+
+    .planet-stage {
+      position: relative;
+      width: 100%;
+      height: clamp(250px, 62vw, 390px);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .planet-glow {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 50% 50%,
+          rgba(255, 74, 25, .38) 0%,
+          rgba(181, 49, 22, .23) 32%,
+          transparent 72%);
+      pointer-events: none;
+    }
+
+    #marsCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+    }
+
+    .fallback-planet {
+      position: absolute;
+      width: 48%;
+      aspect-ratio: 1;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background:
+        radial-gradient(ellipse at 30% 25%, #ed9b61, transparent 38%),
+        radial-gradient(ellipse at 65% 70%, #702719, transparent 38%),
+        radial-gradient(circle at 32% 27%, #f3884e, #b54422 45%, #591b13 75%, #210e0b 100%);
+      box-shadow:
+        0 0 35px #f54c264d,
+        0 0 85px #b7321c55,
+        inset -12px -10px 25px #4a140f;
+    }
+
+    .fallback-orbit {
+      position: absolute;
+      width: 90%;
+      height: 30%;
+      top: 50%;
+      left: 5%;
+      transform: translateY(-50%) rotate(-17deg);
+      border: 1px solid #e8b66b88;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #f1a35033;
+    }
+
+    .card {
+      background: linear-gradient(145deg, rgba(40, 31, 46, .88), rgba(20, 20, 34, .93));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(16px, 4vw, 24px);
+      margin-bottom: 14px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, .16),
+                  inset 0 1px 0 rgba(255, 255, 255, .04);
+      backdrop-filter: blur(12px);
+    }
+
+    .energy-card {
+      border-color: rgba(255, 174, 102, .38);
+    }
+
+    .energy-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .energy-icon {
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border: 1px solid #d9985eaa;
+      border-radius: 17px;
+      background: linear-gradient(145deg, #53301f, #2b1b22);
+      color: #ffd090;
+      font-size: 30px;
+      box-shadow: inset 0 0 18px #ff81321c;
+    }
+
+    .energy-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .energy-label {
+      color: #c5b7b8;
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: .18em;
+      font-weight: 700;
+    }
+
+    .level-title {
+      color: #ffc578;
+      font-size: clamp(22px, 5vw, 30px);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-top: 3px;
+    }
+
+    .energy-total {
+      color: #ffe5bc;
+      font-weight: 800;
+      font-size: clamp(16px, 4.2vw, 23px);
+      white-space: nowrap;
+    }
+
+    .progress {
+      height: 10px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, .09);
+      margin: 17px 0 8px;
+      overflow: hidden;
+    }
+
+    #progressFill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #e45028, #ff9c48, #ffdb91);
+      border-radius: inherit;
+      box-shadow: 0 0 15px #ff843f88;
+      transition: width .6s ease;
+    }
+
+    .progress-caption {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .levels {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 13px;
+    }
+
+    .level-chip {
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 9px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .level-chip.active {
+      color: var(--gold);
+      border-color: var(--orange);
+      background: #ff793e15;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: clamp(20px, 5vw, 25px);
+      line-height: 1.3;
+      color: var(--text);
+    }
+
+    .field-label {
+      display: block;
+      margin: 16px 0 7px;
+      font-weight: 700;
+      color: #e4deeb;
+      font-size: 16px;
+    }
+
+    .field-label:first-child {
+      margin-top: 0;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="number"],
+    textarea {
+      display: block;
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, .17);
+      border-radius: 13px;
+      background: var(--field);
+      color: var(--text);
+      padding: 13px 15px;
+      font-size: 17px;
+      outline: none;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--orange);
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: #a9a6b7;
+      opacity: 1;
+    }
+
+    textarea {
+      min-height: 105px;
+      resize: vertical;
+    }
+
+    .counter {
+      text-align: right;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 5px;
+    }
+
+    .amounts {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .amount {
+      border: 1px solid rgba(255, 255, 255, .17);
+      border-radius: 13px;
+      background: #201c2e;
+      color: #f4edf5;
+      padding: 12px 3px;
+      font-size: clamp(13px, 3.5vw, 17px);
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background .2s, border-color .2s, box-shadow .2s;
+    }
+
+    .amount.selected {
+      background: linear-gradient(145deg, #5c2b21, #39201e);
+      border-color: var(--orange);
+      color: #ffddc7;
+      box-shadow: inset 0 0 12px #ff783b18;
+    }
+
+    .consent {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    input[type="checkbox"], input[type="range"] {
+      accent-color: var(--orange);
+    }
+
+    input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin: 1px 0 0;
+      flex-shrink: 0;
+    }
+
+    .primary {
+      display: block;
+      width: 100%;
+      margin-top: 17px;
+      padding: 15px 12px;
+      border: 1px solid #ffb278;
+      border-radius: 15px;
+      background: linear-gradient(115deg, #e34b26, #ff8b43 55%, #ffb25d);
+      color: #26110a;
+      font-weight: 850;
+      font-size: 17px;
+      box-shadow: 0 6px 22px #f25a2538;
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .primary:active {
+      transform: scale(.98);
+    }
+
+    .secondary {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .04);
+      color: var(--gold);
+      padding: 9px 13px;
+      font-size: 14px;
+    }
+
+    .link {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      color: var(--gold);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-size: inherit;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    #status {
+      color: var(--gold);
+      font-size: 14px;
+      margin-top: 10px;
+      overflow-wrap: anywhere;
+    }
+
+    #status.error {
+      color: var(--error);
+    }
+
+    .footer {
+      text-align: center;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 18px 0;
+      font-size: 13px;
+    }
+
+    dialog {
+      width: min(92vw, 560px);
+      max-height: 85vh;
+      overflow: auto;
+      background: #211b2b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+    }
+
+    dialog::backdrop {
+      background: #000b;
+      backdrop-filter: blur(5px);
+    }
+
+    .dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dialog-head h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .legal {
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .legal h3 {
+      color: var(--gold);
+      margin: 17px 0 5px;
+    }
+
+    .legal p {
+      margin: 6px 0 12px;
+    }
+
+    a {
+      color: var(--gold);
+    }
+
+    .slider-row {
+      margin: 13px 0;
+    }
+
+    .slider-row label {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 14px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+    }
+
+    #certificatePreview {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+    }
+
+    @media (max-width: 370px) {
+      .app {
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+
+      .energy-head {
+        gap: 8px;
+      }
+
+      .energy-icon {
+        width: 43px;
+        height: 43px;
+      }
+
+      .amounts {
+        gap: 5px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+      }
+    }
+  </style>
 </head>
+
 <body>
+<main class="app">
+  <section class="hero">
+    <h1 class="brand">MARS WISHES</h1>
+    <p class="subtitle">Отправь своё желание на Марс</p>
 
-<div id="stars"></div>
+    <div class="planet-stage" id="planetStage">
+      <div class="planet-glow"></div>
 
-<button id="settingsToggle" type="button"
- aria-expanded="false" aria-controls="settings">
- Настройка сертификата
-</button>
+      <div id="planetFallback">
+        <div class="fallback-planet"></div>
+        <div class="fallback-orbit"></div>
+      </div>
 
-<main>
-  <header>
-    <h1>MARS WISHES</h1>
-    <p>Отправь своё желание на Марс</p>
-  </header>
+      <canvas id="marsCanvas" aria-label="Вращающийся Марс с золотой орбитой"></canvas>
+    </div>
+  </section>
 
-  <div id="planetArea">
-    <div id="glow"></div>
-    <div id="fallback"></div>
-    <div id="planetCanvas"></div>
-    <canvas id="dust"></canvas>
-    <div id="flash"></div>
+  <section class="card energy-card">
+    <div class="energy-head">
+      <div class="energy-icon" aria-hidden="true">✦</div>
+
+      <div class="energy-info">
+        <div class="energy-label">Марсианская энергия</div>
+        <div class="level-title" id="levelBadge">Уровень 0</div>
+      </div>
+
+      <div class="energy-total" id="totalAmount">0 ₽</div>
+    </div>
+
+    <div class="progress" id="progressBar"
+         role="progressbar"
+         aria-label="Прогресс уровня"
+         aria-valuemin="0"
+         aria-valuemax="100"
+         aria-valuenow="0">
+      <div id="progressFill"></div>
+    </div>
+
+    <div class="progress-caption">
+      <span id="previousLevel">0 ₽</span>
+      <span id="nextLevel">До уровня 1: 1 000 ₽</span>
+    </div>
+
+    <div class="levels" id="levelList"></div>
+  </section>
+
+  <section class="card">
+    <form id="wishForm">
+      <h2>Напиши своё желание для Марса</h2>
+
+      <label for="wish" class="field-label" hidden>Ваше желание</label>
+      <textarea id="wish" maxlength="120" required
+                placeholder="Моё желание..."></textarea>
+
+      <div class="counter" id="wishCounter">0 / 120</div>
+
+      <label class="field-label" id="amountLabel">Стоимость цифровой анимации</label>
+
+      <div class="amounts" role="group" aria-labelledby="amountLabel">
+        <button type="button" class="amount selected"
+                data-amount="500" aria-pressed="true">500 ₽</button>
+
+        <button type="button" class="amount"
+                data-amount="800" aria-pressed="false">800 ₽</button>
+
+        <button type="button" class="amount"
+                data-amount="1000" aria-pressed="false">1 000 ₽</button>
+
+        <button type="button" class="amount"
+                data-amount="1200" aria-pressed="false">1 200 ₽</button>
+      </div>
+
+      <label for="customAmount" class="field-label">
+        Или укажите свою сумму в рублях
+      </label>
+
+      <input type="number" id="customAmount"
+             min="500" max="1000000" step="1" value="500" required>
+
+      <label for="email" class="field-label">Email</label>
+      <input type="email" id="email" autocomplete="email"
+             placeholder="Ваш email" required>
+
+      <label for="personName" class="field-label">Имя для сертификата</label>
+      <input type="text" id="personName" maxlength="80"
+             autocomplete="given-name" placeholder="Ваше имя" required>
+
+      <div class="consent">
+        <input type="checkbox" id="consent" required>
+
+        <span>
+          <label for="consent">Я принимаю условия</label>
+          <button type="button" class="link" data-dialog="offerDialog">
+            публичной оферты
+          </button>
+          и ознакомлен(а) с
+          <button type="button" class="link" data-dialog="privacyDialog">
+            политикой конфиденциальности
+          </button>.
+        </span>
+      </div>
+
+      <button class="primary" type="submit" id="submitBtn">
+        Отправить желание на Марс
+      </button>
+
+      <p class="muted">Оплата через ЮKassa. Сертификат выдаётся после подтверждения платежа.</p>
+
+      <div id="status" role="status" aria-live="polite"></div>
+
+      <button type="button" class="secondary" id="checkPaymentBtn"
+              style="margin-top:12px" hidden>
+        Проверить оплату
+      </button>
+    </form>
+  </section>
+
+  <section class="card" id="certificatePanel" hidden>
+    <h2>Твой сертификат</h2>
+    <canvas id="certificatePreview"></canvas>
+
+    <button type="button" class="primary" id="downloadBtn">
+      Скачать PNG-сертификат
+    </button>
+  </section>
+
+  <div class="footer">
+    <button type="button" class="link" data-dialog="offerDialog">
+      Публичная оферта
+    </button>
+
+    <button type="button" class="link" data-dialog="privacyDialog">
+      Политика конфиденциальности
+    </button>
+
+    <button type="button" class="secondary" id="toggleSettings"
+            aria-expanded="false" aria-controls="settingsPanel">
+      Настройка сертификата
+    </button>
   </div>
 
-  <section class="rank-panel" aria-label="Марсианский уровень">
-    <div class="rank-top">
-      <div class="rank-emblem" id="rankEmblem" aria-hidden="true">✦</div>
-      <div class="rank-info">
-        <div class="rank-caption">МАРСИАНСКАЯ ЭНЕРГИЯ</div>
-        <div id="rankName">Уровень 0</div>
-      </div>
-      <div id="rankTotal">0 ₽</div>
-    </div>
-    <div class="rank-track" role="progressbar"
-      aria-label="Прогресс до следующего уровня"
-      aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-      <div id="rankFill"></div>
-    </div>
-    <div class="rank-bottom">
-      <span id="rankCurrent">0 ₽</span>
-      <span id="rankNext">До уровня 1: 1 000 ₽</span>
-    </div>
-  </section>
+  <section class="card" id="settingsPanel" hidden>
+    <h2>Настройка сертификата</h2>
+    <p class="muted">Координаты X/Y задаются в пикселях исходного шаблона.</p>
+    <div id="settingsControls"></div>
 
-  <section id="settings" hidden>
-    <strong>Настройка сертификата</strong>
-    <p class="small">Координаты в процентах от размера изображения.</p>
-    <div id="sliders"></div>
-    <button class="secondary" id="preview" type="button">Предпросмотр</button>
-    <button class="secondary" id="copyConfig" type="button">Скопировать</button>
-    <button class="secondary" id="resetConfig" type="button">Сбросить</button>
-    <pre id="configOutput"></pre>
-  </section>
-
-  <form id="orderForm" class="panel">
-    <div class="field">
-      <label for="wish">Напиши своё желание для Марса</label>
-      <textarea id="wish" maxlength="120" required
-       placeholder="Моё желание..."></textarea>
-      <div id="counter" class="small">0 / 120</div>
-    </div>
-
-    <div class="field">
-      <div class="field-label">Стоимость цифровой анимации</div>
-      <div class="amounts">
-        <button type="button" data-amount="500" class="active">500 ₽</button>
-        <button type="button" data-amount="800">800 ₽</button>
-        <button type="button" data-amount="1000">1 000 ₽</button>
-        <button type="button" data-amount="1200">1 200 ₽</button>
-      </div>
-      <label for="amount" class="small">Или укажите свою сумму в рублях</label>
-      <input id="amount" type="number" min="500" max="1000000"
-       step="1" value="500" required>
-      <div id="amountError" hidden>Минимальная сумма — 500 ₽.</div>
-    </div>
-
-    <div class="field">
-      <label for="email">Email</label>
-      <input id="email" type="email" required autocomplete="email"
-       placeholder="Электронная почта">
-    </div>
-
-    <label class="check">
-      <input id="agree" type="checkbox" required>
-      <span>
-        Я принимаю условия
-        <button class="link" type="button" data-doc="offer">Публичной оферты</button>
-        и
-        <button class="link" type="button" data-doc="privacy">Политики конфиденциальности</button>,
-        а также понимаю, что это развлекательная цифровая анимация.
-      </span>
-    </label>
-
-    <button class="primary" id="pay" type="submit" disabled>
-      Отправить желание на Марс
+    <button type="button" class="secondary" id="resetSettings">
+      Сбросить настройки
     </button>
-  </form>
-
-  <footer>
-    <details class="legal-spoiler">
-      <summary>Юридическая информация и оферта</summary>
-      <div class="legal-content">
-        <strong>Исполнитель</strong><br>
-        Плательщик налога на профессиональный доход<br>
-        <strong>Закиров Марсель Маратович</strong><br>
-        ИНН: 166024990567<br>
-        <a href="mailto:moransupport777@gmail.com">moransupport777@gmail.com</a>
-        <div class="legal-links">
-          <button class="link" type="button" data-doc="offer">Публичная оферта</button>
-          <button class="link" type="button" data-doc="privacy">Политика конфиденциальности</button>
-        </div>
-      </div>
-    </details>
-  </footer>
+  </section>
 </main>
 
-<div id="ticket" hidden></div>
-<div id="success" hidden>Желание отправлено на Марс!</div>
-
-<dialog id="offer">
+<dialog id="offerDialog">
   <div class="dialog-head">
     <h2>Публичная оферта</h2>
-    <button class="close" data-close="offer" aria-label="Закрыть">×</button>
+    <button type="button" class="secondary" data-close>Закрыть</button>
   </div>
-  <div class="legal">
-    <h3>1. Общие положения</h3>
-    <p>Исполнитель: Закиров Марсель Маратович, плательщик налога на профессиональный доход. ИНН: 166024990567. Контакт: moransupport777@gmail.com.</p>
-    <p>Заказчик должен обладать необходимой дееспособностью. Несовершеннолетние действуют с согласия законного представителя в предусмотренных законом случаях.</p>
-
-    <h3>2. Предмет договора</h3>
-    <p>Интерактивная развлекательная анимация отправки желания на Марс и персонализированный электронный сертификат PNG.</p>
-    <p>Услуга не предполагает приобретения планеты или прав на небесные тела. Исполнение желаний в реальном мире не гарантируется. Услуга не является азартной игрой, инвестицией или благотворительным сбором.</p>
-
-    <h3>3. Оформление</h3>
-    <p>Заказчик вводит желание длиной до 120 символов, выбирает сумму и принимает условия. Запрещено вводить противоправный контент и чужие персональные данные без законного основания.</p>
-
-    <h3>4. Стоимость</h3>
-    <p>Минимальная сумма — 500 рублей. Стоимость отображается до подтверждения заказа. В текущей версии оплата имитируется, деньги не списываются, чек не формируется.</p>
-    <p>При подключении реальных продаж условия оплаты должны быть обновлены. Для цифровых товаров внутри Telegram применяются правила Telegram Stars.</p>
-
-    <h3>5. Предоставление контента</h3>
-    <p>После подтверждения заказа запускается анимация и формируется сертификат, доступный для самостоятельного сохранения.</p>
-
-    <h3>6. Возвраты</h3>
-    <p>При реальных продажах возвраты осуществляются в соответствии с законодательством РФ. Условия не ограничивают обязательные права потребителя, в том числе при непредоставлении контента, ошибочном списании или недостатках услуги.</p>
-    <p>Обращения направляются на moransupport777@gmail.com.</p>
-
-    <h3>7. Права на контент</h3>
-    <p>Сертификат можно использовать для личных некоммерческих целей и делиться им, не нарушая права третьих лиц.</p>
-
-    <h3>8. Персональные данные</h3>
-    <p>Обработка данных осуществляется согласно политике конфиденциальности и применимому законодательству.</p>
-
-    <h3>9. Ответственность и споры</h3>
-    <p>Стороны несут ответственность согласно законодательству РФ. Споры разрешаются путём переговоров или в установленном законом порядке с сохранением прав потребителя.</p>
-  </div>
+  <div class="legal" id="offerText"></div>
 </dialog>
 
-<dialog id="privacy">
+<dialog id="privacyDialog">
   <div class="dialog-head">
     <h2>Политика конфиденциальности</h2>
-    <button class="close" data-close="privacy" aria-label="Закрыть">×</button>
+    <button type="button" class="secondary" data-close>Закрыть</button>
   </div>
-  <div class="legal">
-    <h3>1. Оператор</h3>
-    <p>Закиров Марсель Маратович. ИНН: 166024990567. Контакт: moransupport777@gmail.com.</p>
-
-    <h3>2. Обрабатываемые данные</h3>
-    <p>Имя Telegram, email, текст желания, сведения о заказе и технические данные, необходимые для работы приложения.</p>
-
-    <h3>3. Цели обработки</h3>
-    <p>Формирование сертификата, предоставление цифрового контента и обработка обращений. При реальных продажах обработка осуществляется на предусмотренных законом основаниях.</p>
-
-    <h3>4. Текущая версия</h3>
-    <p>Данные формы используются в браузере для формирования сертификата и не отправляются на сервер исполнителя. Реальная оплата и отправка чека отсутствуют.</p>
-    <p>В локальном хранилище сохраняются общая сумма условных заказов, количество заказов и координаты сертификата. Эти данные можно удалить средствами браузера.</p>
-
-    <h3>5. Сторонние ресурсы</h3>
-    <p>Для работы загружаются SDK Telegram и библиотека Three.js с CDN. Поставщикам этих ресурсов и хостингу могут передаваться технические данные соединения, включая IP-адрес.</p>
-
-    <h3>6. Хранение и передача</h3>
-    <p>Данные формы находятся в памяти браузера до закрытия или перезагрузки страницы. Передача данных третьим лицам допускается при наличии законных оснований.</p>
-    <p>Перед подключением реальной оплаты политика должна быть обновлена с учётом требований к хранению, защите и локализации данных.</p>
-
-    <h3>7. Права пользователя</h3>
-    <p>Пользователь вправе обращаться за сведениями об обработке, уточнением или удалением данных при наличии законных оснований. Контакт: moransupport777@gmail.com.</p>
-  </div>
-</dialog>
-
-<dialog id="certificate">
-  <div class="dialog-head">
-    <h2>Марсианский сертификат</h2>
-    <button class="close" data-close="certificate" aria-label="Закрыть">×</button>
-  </div>
-  <canvas id="certificateCanvas" width="1600" height="1100"></canvas>
-  <p id="imageWarning" class="small" hidden>
-    Файл certificate.PNG не найден. Использован резервный фон.
-  </p>
-  <button class="primary" id="download" type="button">Скачать сертификат</button>
-  <p class="small">Файл сохраняется средствами браузера или Telegram.</p>
+  <div class="legal" id="privacyText"></div>
 </dialog>
 
 <script>
 "use strict";
 
+const LEGAL = {
+  name: "Закиров Марсель Маратович",
+  status: "Самозанятый, плательщик налога на профессиональный доход",
+  inn: "166024990567",
+  email: "moransupport777@gmail.com"
+};
+
 const $ = id => document.getElementById(id);
 const tg = window.Telegram?.WebApp;
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-try {
-  tg?.ready();
-  tg?.expand();
-} catch {}
-
-const storage = {
-  get(key,fallback){
-    try{
-      const value = localStorage.getItem(key);
-      return value === null ? fallback : JSON.parse(value);
-    }catch{return fallback;}
-  },
-  set(key,value){
-    try{localStorage.setItem(key,JSON.stringify(value));}catch{}
+if (tg) {
+  try {
+    tg.ready();
+    tg.expand();
+  } catch (error) {
+    console.warn(error);
   }
-};
-
-const sleep = ms => new Promise(resolve => setTimeout(resolve,ms));
-const rub = value => new Intl.NumberFormat("ru-RU").format(value) + " ₽";
-
-function safeNumber(value){
-  const n = Number(value);
-  return Number.isFinite(n) ? Math.max(0,Math.floor(n)) : 0;
 }
 
-let totalAmount = safeNumber(storage.get("mars_total_amount",0));
-let progress = safeNumber(storage.get("mars_progress",0));
-let busy = false;
-let currentWish = "";
-let currentName = "";
-let currentDate = "";
+const money = value =>
+  new Intl.NumberFormat("ru-RU").format(value) + " ₽";
 
-function getName(){
-  const user = tg?.initDataUnsafe?.user;
-  if(user?.first_name) return String(user.first_name).slice(0,60);
-  if(user?.username) return "@" + String(user.username).slice(0,40);
-  return "Почётный марсианин";
+function readStore(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
 }
 
-/* ===== НАКОПИТЕЛЬНЫЕ УРОВНИ ===== */
+function writeStore(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {}
+}
 
-const ranks = [
-  {color:"#ffb967",symbol:"✦"},
-  {color:"#e7a06a",symbol:"✧"},
-  {color:"#dce5f4",symbol:"✦"},
-  {color:"#ffd36a",symbol:"★"},
-  {color:"#79d8ff",symbol:"◆"},
-  {color:"#c79bff",symbol:"✺"},
-  {color:"#ff9471",symbol:"✹"}
+function setStatus(message, error = false) {
+  $("status").textContent = message;
+  $("status").classList.toggle("error", error);
+}
+
+const legalDetails = `
+  <p>
+    <strong>${LEGAL.name}</strong><br>
+    ${LEGAL.status}<br>
+    ИНН: ${LEGAL.inn}<br>
+    Email: <a href="mailto:${LEGAL.email}">${LEGAL.email}</a>
+  </p>
+`;
+
+$("offerText").innerHTML = `
+  <h3>1. Общие положения</h3>
+  <p>Настоящая оферта определяет условия предоставления цифрового сервиса MARS WISHES.</p>
+
+  <h3>2. Исполнитель</h3>
+  ${legalDetails}
+
+  <h3>3. Предмет</h3>
+  <p>Исполнитель предоставляет возможность создать персональную цифровую анимацию и PNG-сертификат желания. Пользователь указывает текст желания и имя для сертификата.</p>
+
+  <h3>4. Стоимость</h3>
+  <p>Стоимость отображается в рублях перед оплатой. Пользователь выбирает предложенную сумму или указывает свою сумму от 500 до 1 000 000 рублей.</p>
+
+  <h3>5. Оплата и получение</h3>
+  <p>Оплата осуществляется через ЮKassa. Доступ к сертификату предоставляется после подтверждения успешного платежа. Сертификат доступен для скачивания в формате PNG.</p>
+
+  <h3>6. Символический характер</h3>
+  <p>Сервис является развлекательным. Сертификат не гарантирует исполнения желания и не является ценной бумагой.</p>
+
+  <h3>7. Обращения и возвраты</h3>
+  <p>По вопросам оплаты, качества цифрового продукта и возврата средств можно обратиться по электронной почте ${LEGAL.email}. Обращения рассматриваются в соответствии с применимым законодательством.</p>
+`;
+
+$("privacyText").innerHTML = `
+  <h3>1. Оператор</h3>
+  ${legalDetails}
+
+  <h3>2. Данные</h3>
+  <p>Для работы сервиса пользователь указывает имя, текст желания, электронную почту и сумму платежа.</p>
+
+  <h3>3. Цели обработки</h3>
+  <p>Данные используются для формирования сертификата, обработки платежа, предоставления цифрового продукта и рассмотрения обращений.</p>
+
+  <h3>4. Хранение</h3>
+  <p>Имя и текст желания в данном интерфейсе обрабатываются в браузере. Настройки сертификата и локальный прогресс сохраняются на устройстве. Данные незавершённой оплаты временно сохраняются в сессии браузера.</p>
+
+  <h3>5. Платёжный сервис</h3>
+  <p>Для обработки платежа используются услуги ЮKassa. Платёжные данные вводятся на защищённой странице платёжного сервиса. Приложение не запрашивает реквизиты банковской карты.</p>
+
+  <h3>6. Сторонние сервисы</h3>
+  <p>Интерфейс может использовать Telegram Web App и библиотеку Three.js. Их работа регулируется соответствующими политиками конфиденциальности.</p>
+
+  <h3>7. Обращения</h3>
+  <p>По вопросам обработки и удаления персональных данных напишите оператору: ${LEGAL.email}.</p>
+`;
+
+document.querySelectorAll("[data-dialog]").forEach(button => {
+  button.addEventListener("click", () => {
+    const dialog = $(button.dataset.dialog);
+
+    if (typeof dialog.showModal === "function") {
+      dialog.showModal();
+    } else {
+      dialog.setAttribute("open", "");
+    }
+  });
+});
+
+document.querySelectorAll("[data-close]").forEach(button => {
+  button.addEventListener("click", () => {
+    const dialog = button.closest("dialog");
+
+    if (typeof dialog.close === "function") {
+      dialog.close();
+    } else {
+      dialog.removeAttribute("open");
+    }
+  });
+});
+
+$("wish").addEventListener("input", () => {
+  $("wishCounter").textContent = $("wish").value.length + " / 120";
+});
+
+let selectedAmount = 500;
+
+function selectAmount(value) {
+  selectedAmount = value;
+
+  document.querySelectorAll(".amount").forEach(button => {
+    const active = Number(button.dataset.amount) === value;
+    button.classList.toggle("selected", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+}
+
+document.querySelectorAll(".amount").forEach(button => {
+  button.addEventListener("click", () => {
+    const value = Number(button.dataset.amount);
+    $("customAmount").value = value;
+    selectAmount(value);
+  });
+});
+
+$("customAmount").addEventListener("input", () => {
+  selectAmount(Number($("customAmount").value));
+});
+
+const levels = [
+  1000,
+  5000,
+  25000,
+  125000,
+  625000,
+  3125000,
+  15625000
 ];
 
-function levelThreshold(level){
-  return level <= 0 ? 0 : 1000 * 5 ** (level-1);
+function getLevel(value) {
+  return levels.filter(threshold => value >= threshold).length;
 }
 
-function getLevel(total){
-  let level = 0;
-  while(total >= levelThreshold(level+1) && level < 100){
-    level++;
-  }
-  return level;
+let total = Number(readStore("marsTotal", 0));
+
+if (!Number.isFinite(total) || total < 0) {
+  total = 0;
 }
 
-function updateRank(celebrate=false){
-  const level = getLevel(totalAmount);
-  const current = levelThreshold(level);
-  const next = levelThreshold(level+1);
-  const percent = Math.min(100,Math.max(0,(totalAmount-current)/(next-current)*100));
-  const rank = ranks[Math.min(level,ranks.length-1)];
-  const panel = document.querySelector(".rank-panel");
+function updateProgress() {
+  const level = getLevel(total);
+  const previous = level > 0 ? levels[level - 1] : 0;
+  const next = levels[level];
 
-  panel.style.setProperty("--rank-color",rank.color);
-  $("rankEmblem").textContent = rank.symbol;
-  $("rankName").textContent = `Уровень ${level}`;
-  $("rankTotal").textContent = rub(totalAmount);
-  $("rankCurrent").textContent = rub(current);
-  $("rankNext").textContent = `До уровня ${level+1}: ${rub(next-totalAmount)}`;
-  $("rankFill").style.width = percent + "%";
-  document.querySelector(".rank-track").setAttribute("aria-valuenow",String(Math.round(percent)));
+  $("levelBadge").textContent = "Уровень " + level;
+  $("totalAmount").textContent = money(total);
+  $("previousLevel").textContent = money(previous);
 
-  if(celebrate){
-    panel.classList.remove("level-up");
-    void panel.offsetWidth;
-    panel.classList.add("level-up");
-    setTimeout(()=>panel.classList.remove("level-up"),1600);
-  }
+  const percent = next
+    ? Math.max(0, Math.min(100, (total - previous) / (next - previous) * 100))
+    : 100;
+
+  $("progressFill").style.width = percent + "%";
+  $("progressBar").setAttribute("aria-valuenow", String(Math.round(percent)));
+
+  $("nextLevel").textContent = next
+    ? "До уровня " + (level + 1) + ": " + money(next - total)
+    : "Максимальный уровень";
+
+  $("levelList").replaceChildren();
+
+  levels.forEach((threshold, index) => {
+    const chip = document.createElement("span");
+
+    chip.className = "level-chip" + (level > index ? " active" : "");
+    chip.textContent = "Ур. " + (index + 1) + " · " + money(threshold);
+
+    $("levelList").appendChild(chip);
+  });
 }
 
-function addOrderAmount(amount){
-  const oldLevel = getLevel(totalAmount);
-  totalAmount += amount;
-  storage.set("mars_total_amount",totalAmount);
-  updateRank(getLevel(totalAmount)>oldLevel);
-}
+updateProgress();
 
-function updateGlow(){
-  const intensity = Math.min(1,progress/20);
-  $("glow").style.opacity = String(.55+intensity*.45);
-  $("glow").style.filter = `brightness(${1+intensity*2}) blur(${4+intensity*9}px)`;
-}
+let templatePromise = null;
+let templateImage = null;
 
-/* ===== РОСКОШНЫЙ 3D МАРС ===== */
-
-function initPlanet(){
-  if(!window.THREE) return;
-
-  try{
-    const T = window.THREE;
-    const area = $("planetCanvas");
-    const scene = new T.Scene();
-    const camera = new T.PerspectiveCamera(38,1,.1,100);
-    camera.position.set(0,0,4.2);
-
-    const renderer = new T.WebGLRenderer({alpha:true,antialias:true});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
-    renderer.setClearColor(0x000000,0);
-    renderer.outputColorSpace = T.SRGBColorSpace;
-    area.appendChild(renderer.domElement);
-
-    scene.add(new T.AmbientLight(0xffbca0,.65));
-
-    const light = new T.DirectionalLight(0xffe0c0,2.4);
-    light.position.set(-3,3,4);
-    scene.add(light);
-
-    const rim = new T.DirectionalLight(0xff4b20,1.2);
-    rim.position.set(3,-1,-2);
-    scene.add(rim);
-
-    const tex = document.createElement("canvas");
-    tex.width = 2048;
-    tex.height = 1024;
-    const ctx = tex.getContext("2d");
-    ctx.fillStyle = "#b34c2e";
-    ctx.fillRect(0,0,2048,1024);
-
-    let seed = 12345;
-    function rand(){
-      seed = (seed*16807)%2147483647;
-      return (seed-1)/2147483646;
-    }
-
-    const colors = [
-      "rgba(74,29,23,.16)",
-      "rgba(232,125,68,.18)",
-      "rgba(120,48,28,.16)",
-      "rgba(255,164,91,.13)"
-    ];
-
-    for(let i=0;i<5000;i++){
-      const x=rand()*2048,y=rand()*1024,r=3+rand()*65;
-      ctx.fillStyle=colors[i%4];
-      ctx.beginPath();
-      ctx.ellipse(x,y,r,r*(.25+rand()*.6),rand()*Math.PI,0,Math.PI*2);
-      ctx.fill();
-    }
-
-    for(let i=0;i<900;i++){
-      const x=rand()*2048,y=rand()*1024,r=1+rand()*12;
-      ctx.strokeStyle="rgba(255,177,110,.23)";
-      ctx.lineWidth=1.5;
-      ctx.beginPath();
-      ctx.arc(x,y,r,0,Math.PI*2);
-      ctx.stroke();
-    }
-
-    const polar=ctx.createLinearGradient(0,0,0,65);
-    polar.addColorStop(0,"#f3d3ba");
-    polar.addColorStop(1,"rgba(230,170,140,0)");
-    ctx.fillStyle=polar;
-    ctx.fillRect(0,0,2048,65);
-
-    const texture=new T.CanvasTexture(tex);
-    texture.colorSpace=T.SRGBColorSpace;
-    texture.wrapS=T.RepeatWrapping;
-    texture.anisotropy=renderer.capabilities.getMaxAnisotropy();
-
-    const planet=new T.Mesh(
-      new T.SphereGeometry(1,128,96),
-      new T.MeshStandardMaterial({map:texture,roughness:.95,metalness:0})
-    );
-    planet.rotation.z=-.2;
-    scene.add(planet);
-
-    const atmosphere=new T.Mesh(
-      new T.SphereGeometry(1.035,64,48),
-      new T.ShaderMaterial({
-        uniforms:{strength:{value:.4}},
-        vertexShader:`
-          varying vec3 vNormal;
-          varying vec3 vView;
-          void main(){
-            vec4 mv=modelViewMatrix*vec4(position,1.0);
-            vNormal=normalize(normalMatrix*normal);
-            vView=normalize(-mv.xyz);
-            gl_Position=projectionMatrix*mv;
-          }
-        `,
-        fragmentShader:`
-          uniform float strength;
-          varying vec3 vNormal;
-          varying vec3 vView;
-          void main(){
-            float rim=pow(1.0-abs(dot(normalize(vNormal),normalize(vView))),3.0);
-            gl_FragColor=vec4(1.0,0.27,0.06,rim*strength);
-          }
-        `,
-        transparent:true,
-        blending:T.AdditiveBlending,
-        depthWrite:false
-      })
-    );
-    scene.add(atmosphere);
-
-    function resize(){
-      const w=area.clientWidth,h=area.clientHeight;
-      if(!w||!h) return;
-      renderer.setSize(w,h);
-      camera.aspect=w/h;
-      camera.position.z=camera.aspect<1 ? 4.2/camera.aspect : 4.2;
-      camera.updateProjectionMatrix();
-      renderer.render(scene,camera);
-    }
-
-    new ResizeObserver(resize).observe(area);
-    resize();
-    $("fallback").hidden=true;
-
-    let last=performance.now();
-    function render(now){
-      const dt=Math.min((now-last)/1000,.05);
-      last=now;
-      if(!document.hidden){
-        if(!reducedMotion) planet.rotation.y+=dt*.13;
-        atmosphere.material.uniforms.strength.value=.35+Math.min(progress/20,1)*.65;
-        renderer.render(scene,camera);
-      }
-      requestAnimationFrame(render);
-    }
-    requestAnimationFrame(render);
-  }catch(error){
-    $("fallback").hidden=false;
-    console.warn("WebGL unavailable:",error);
-  }
-}
-
-/* ===== ЗОЛОТАЯ КОСМИЧЕСКАЯ ПЫЛЬ ===== */
-
-function initDust(){
-  const canvas=$("dust");
-  const ctx=canvas.getContext("2d");
-  const particles=[];
-  let w=0,h=0;
-
-  function resize(){
-    w=canvas.clientWidth;
-    h=canvas.clientHeight;
-    const dpr=Math.min(window.devicePixelRatio||1,2);
-    canvas.width=w*dpr;
-    canvas.height=h*dpr;
-    ctx.setTransform(dpr,0,0,dpr,0,0);
+function loadTemplate() {
+  if (templatePromise) {
+    return templatePromise;
   }
 
-  new ResizeObserver(resize).observe(canvas);
-  resize();
+  const paths = [
+    "./certificate.PNG",
+    "./certificate.png",
+    "./Certificate.png"
+  ];
 
-  for(let i=0;i<55;i++){
-    particles.push({
-      angle:Math.random()*Math.PI*2,
-      radius:.36+Math.random()*.18,
-      size:.5+Math.random()*1.5,
-      speed:.08+Math.random()*.15,
-      phase:Math.random()*Math.PI*2
-    });
-  }
+  templatePromise = (async () => {
+    for (const path of paths) {
+      try {
+        const image = await new Promise((resolve, reject) => {
+          const img = new Image();
 
-  function draw(time){
-    if(!document.hidden){
-      ctx.clearRect(0,0,w,h);
-      const t=reducedMotion?0:time/1000;
-      for(const p of particles){
-        const a=p.angle+t*p.speed;
-        const x=w/2+Math.cos(a)*w*p.radius;
-        const y=h/2+Math.sin(a)*h*.25-Math.cos(a)*h*.12;
-        const alpha=.25+.35*(1+Math.sin(t*1.5+p.phase))/2;
-        ctx.beginPath();
-        ctx.fillStyle=`rgba(255,191,113,${alpha})`;
-        ctx.shadowColor="#ff8a38";
-        ctx.shadowBlur=7;
-        ctx.arc(x,y,p.size,0,Math.PI*2);
-        ctx.fill();
+          img.onload = () => {
+            if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+              resolve(img);
+            } else {
+              reject(new Error("Пустое изображение: " + path));
+            }
+          };
+
+          img.onerror = () => {
+            reject(new Error("Не удалось загрузить: " + path));
+          };
+
+          img.src = path + "?v=" + Date.now();
+        });
+
+        return image;
+      } catch (error) {
+        console.warn(error.message);
       }
     }
-    if(!reducedMotion) requestAnimationFrame(draw);
-  }
-  requestAnimationFrame(draw);
-}
 
-/* ===== ФОРМА ===== */
-
-function validate(){
-  const amount=Number($("amount").value);
-  const validAmount=Number.isInteger(amount)&&amount>=500&&amount<=1000000;
-
-  $("amountError").hidden=validAmount;
-  $("amountError").textContent=amount>1000000
-    ? "Максимальная сумма — 1 000 000 ₽."
-    : "Минимальная сумма — 500 ₽.";
-
-  $("pay").disabled=busy||!validAmount||!$("wish").value.trim()||
-    !$("email").validity.valid||!$("email").value.trim()||!$("agree").checked;
-
-  document.querySelectorAll("[data-amount]").forEach(btn=>{
-    btn.classList.toggle("active",Number(btn.dataset.amount)===amount);
-  });
-}
-
-document.querySelectorAll("[data-amount]").forEach(btn=>{
-  btn.addEventListener("click",()=>{
-    $("amount").value=btn.dataset.amount;
-    validate();
-  });
-});
-
-$("orderForm").addEventListener("input",()=>{
-  $("counter").textContent=$("wish").value.length+" / 120";
-  validate();
-});
-$("orderForm").addEventListener("change",validate);
-
-document.querySelectorAll("[data-doc]").forEach(btn=>{
-  btn.addEventListener("click",()=>$(btn.dataset.doc).showModal());
-});
-document.querySelectorAll("[data-close]").forEach(btn=>{
-  btn.addEventListener("click",()=>$(btn.dataset.close).close());
-});
-
-/* ===== ДЕМОНСТРАЦИОННАЯ ОПЛАТА ===== */
-
-// Реальные платежи здесь не выполняются.
-// Для настоящих продаж необходим сервер и подтверждение платежа.
-// Для цифрового контента внутри Telegram используются Telegram Stars.
-
-async function simulatePayment(order){
-  await sleep(800);
-  return {success:true,demo:true};
-}
-
-/* ===== АНИМАЦИЯ ОТПРАВКИ ЖЕЛАНИЯ ===== */
-
-async function flyWish(text,amount){
-  const ticket=$("ticket");
-  const area=$("planetArea").getBoundingClientRect();
-
-  ticket.textContent=text;
-  ticket.hidden=false;
-
-  const startX=innerWidth/2;
-  const startY=Math.min(innerHeight-70,$("pay").getBoundingClientRect().top+20);
-  const endX=area.left+area.width/2;
-  const endY=area.top+area.height/2;
-  const w=ticket.offsetWidth,h=ticket.offsetHeight;
-
-  const animation=ticket.animate([
-    {transform:`translate(${startX-w/2}px,${startY-h/2}px) scale(1)`,opacity:1},
-    {transform:`translate(${startX-w/2-65}px,${startY-150}px) scale(.85)`,opacity:1,offset:.5},
-    {transform:`translate(${endX-w/2}px,${endY-h/2}px) scale(.05)`,opacity:0}
-  ],{
-    duration:reducedMotion?1:1800,
-    easing:"ease-in-out",fill:"forwards"
-  });
-
-  await animation.finished;
-  ticket.hidden=true;
-  animation.cancel();
-
-  progress++;
-  storage.set("mars_progress",progress);
-  addOrderAmount(amount);
-  updateGlow();
-
-  $("planetArea").classList.remove("energy-burst");
-  void $("planetArea").offsetWidth;
-  $("planetArea").classList.add("energy-burst");
-
-  const flash=$("flash").animate([
-    {opacity:0},{opacity:1,offset:.18},{opacity:0}
-  ],{duration:900});
-
-  try{tg?.HapticFeedback?.notificationOccurred("success");}catch{}
-
-  $("success").hidden=false;
-  await sleep(1600);
-  $("success").hidden=true;
-  await flash.finished;
-  $("planetArea").classList.remove("energy-burst");
-}
-
-$("orderForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  validate();
-
-  if($("pay").disabled||!$("orderForm").reportValidity()) return;
-
-  busy=true;
-  validate();
-
-  currentWish=$("wish").value.trim();
-  currentName=getName();
-  currentDate=new Date().toLocaleDateString("ru-RU");
-
-  const order={
-    wish:currentWish,
-    email:$("email").value.trim(),
-    amount:Number($("amount").value)
-  };
-
-  $("pay").textContent="Обработка заказа...";
-
-  try{
-    const result=await simulatePayment(order);
-    if(!result.success) throw new Error("Payment failed");
-
-    $("planetArea").scrollIntoView({behavior:reducedMotion?"auto":"smooth",block:"center"});
-    await sleep(350);
-    await flyWish(currentWish,order.amount);
-    await showCertificate();
-
-    $("wish").value="";
-    $("agree").checked=false;
-    $("counter").textContent="0 / 120";
-  }catch(error){
-    $("ticket").hidden=true;
-    $("success").hidden=true;
-    alert("Не удалось завершить операцию. Попробуйте ещё раз.");
-    console.error(error);
-  }finally{
-    busy=false;
-    $("pay").textContent="Отправить желание на Марс";
-    validate();
-  }
-});
-
-/* ===== СЕРТИФИКАТ certificate.PNG ===== */
-
-const DEFAULT_COORDS={
-  name:{x:50,y:43},
-  wish:{x:50,y:57},
-  date:{x:19,y:88}
-};
-
-let coords=storage.get("mars_coords",structuredClone(DEFAULT_COORDS));
-const certCanvas=$("certificateCanvas");
-const certCtx=certCanvas.getContext("2d");
-let templatePromise;
-
-function loadTemplate(){
-  if(templatePromise) return templatePromise;
-
-  templatePromise=new Promise(resolve=>{
-    const img=new Image();
-    img.onload=()=>resolve(img);
-    img.onerror=()=>resolve(null);
-    img.src="./certificate.PNG";
+    throw new Error(
+      "Не найден certificate.PNG. Проверь, что файл лежит рядом с index.html."
+    );
+  })().catch(error => {
+    templatePromise = null;
+    throw error;
   });
 
   return templatePromise;
 }
 
-function drawFallback(ctx,w,h){
-  const gradient=ctx.createLinearGradient(0,0,w,h);
-  gradient.addColorStop(0,"#27142c");
-  gradient.addColorStop(.5,"#5b251b");
-  gradient.addColorStop(1,"#160e1e");
-  ctx.fillStyle=gradient;
-  ctx.fillRect(0,0,w,h);
+const defaultSettings = {
+  nameX: 500,
+  nameY: 350,
+  wishX: 500,
+  wishY: 460,
+  amountX: 500,
+  amountY: 650,
+  levelX: 500,
+  levelY: 720,
+  fontSize: 36
+};
 
-  ctx.strokeStyle="#d7a368";
-  ctx.lineWidth=6;
-  ctx.strokeRect(30,30,w-60,h-60);
-  ctx.lineWidth=2;
-  ctx.strokeRect(48,48,w-96,h-96);
+let settings = {
+  ...defaultSettings,
+  ...readStore("marsCertificateSettings", {})
+};
 
-  ctx.textAlign="center";
-  ctx.textBaseline="alphabetic";
-  ctx.fillStyle="#f8d7a5";
-  ctx.font=`bold ${w*.047}px Georgia`;
-  ctx.fillText("МАРСИАНСКИЙ СЕРТИФИКАТ",w/2,h*.18);
-  ctx.font=`${w*.025}px Georgia`;
-  ctx.fillText("Подтверждает",w/2,h*.34);
-  ctx.textAlign="left";
-  ctx.fillText("Дата",w*.08,h*.88);
-}
+let currentCertificate = null;
+let lastRecord = null;
 
-function wrapText(ctx,text,maxWidth){
-  const words=String(text).split(/\s+/);
-  const lines=[];
-  let line="";
+const fields = [
+  ["nameX", "Имя — X", 0, 3000],
+  ["nameY", "Имя — Y", 0, 3000],
+  ["wishX", "Желание — X", 0, 3000],
+  ["wishY", "Желание — Y", 0, 3000],
+  ["amountX", "Сумма — X", 0, 3000],
+  ["amountY", "Сумма — Y", 0, 3000],
+  ["levelX", "Уровень — X", 0, 3000],
+  ["levelY", "Уровень — Y", 0, 3000],
+  ["fontSize", "Размер шрифта", 12, 150]
+];
 
-  for(const word of words){
-    const test=line?line+" "+word:word;
-    if(ctx.measureText(test).width<=maxWidth){
-      line=test;
-      continue;
-    }
-    if(line) lines.push(line);
-    line="";
-    for(const ch of word){
-      if(ctx.measureText(line+ch).width>maxWidth&&line){
-        lines.push(line);
-        line="";
+function buildSettings() {
+  $("settingsControls").replaceChildren();
+
+  fields.forEach(([key, title, min, max]) => {
+    const wrap = document.createElement("div");
+    wrap.className = "slider-row";
+
+    const label = document.createElement("label");
+    label.htmlFor = "setting_" + key;
+    label.textContent = title;
+
+    const value = document.createElement("span");
+    value.textContent = settings[key];
+    label.appendChild(value);
+
+    const input = document.createElement("input");
+    input.type = "range";
+    input.id = "setting_" + key;
+    input.min = min;
+    input.max = max;
+    input.step = 1;
+    input.value = settings[key];
+
+    input.addEventListener("input", () => {
+      settings[key] = Number(input.value);
+      value.textContent = input.value;
+
+      writeStore("marsCertificateSettings", settings);
+
+      if (lastRecord && templateImage) {
+        renderCertificate(lastRecord);
       }
-      line+=ch;
-    }
+    });
+
+    wrap.append(label, input);
+    $("settingsControls").appendChild(wrap);
+  });
+}
+
+$("toggleSettings").addEventListener("click", () => {
+  const panel = $("settingsPanel");
+  panel.hidden = !panel.hidden;
+
+  $("toggleSettings").setAttribute("aria-expanded", String(!panel.hidden));
+
+  if (!panel.hidden) {
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
   }
-  if(line) lines.push(line);
-  return lines;
-}
-
-function drawTextBlock(text,pos,size,maxWidth,maxLines){
-  const ctx=certCtx,w=certCanvas.width,h=certCanvas.height;
-  let fontSize=size,lines;
-
-  do{
-    ctx.font=`bold ${fontSize}px Georgia, serif`;
-    lines=wrapText(ctx,text,maxWidth);
-    if(lines.length<=maxLines) break;
-    fontSize-=2;
-  }while(fontSize>12);
-
-  ctx.fillStyle="#fff2d6";
-  ctx.textAlign="center";
-  ctx.textBaseline="middle";
-  ctx.shadowColor="#160b08";
-  ctx.shadowBlur=5;
-
-  const x=w*pos.x/100,y=h*pos.y/100;
-  const lineHeight=fontSize*1.25;
-  lines.forEach((line,i)=>ctx.fillText(line,x,y+i*lineHeight));
-  ctx.shadowBlur=0;
-}
-
-async function drawCertificate(){
-  const img=await loadTemplate();
-  certCanvas.width=img?img.naturalWidth:1600;
-  certCanvas.height=img?img.naturalHeight:1100;
-  const w=certCanvas.width,h=certCanvas.height;
-
-  $("imageWarning").hidden=!!img;
-  if(img) certCtx.drawImage(img,0,0,w,h);
-  else drawFallback(certCtx,w,h);
-
-  drawTextBlock(currentName,coords.name,w*.038,w*.78,2);
-  drawTextBlock(currentWish,coords.wish,w*.029,w*.76,5);
-  drawTextBlock(currentDate,coords.date,w*.023,w*.24,1);
-}
-
-async function showCertificate(){
-  await drawCertificate();
-  if(!$("certificate").open) $("certificate").showModal();
-}
-
-$("download").addEventListener("click",()=>{
-  certCanvas.toBlob(blob=>{
-    if(!blob){
-      alert("Не удалось сформировать PNG.");
-      return;
-    }
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement("a");
-    a.href=url;
-    a.download="mars-certificate.png";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),30000);
-  },"image/png");
 });
 
-/* ===== РЕДАКТОР КООРДИНАТ ===== */
+$("resetSettings").addEventListener("click", () => {
+  settings = { ...defaultSettings };
+  writeStore("marsCertificateSettings", settings);
+  buildSettings();
 
-const labels={name:"Имя",wish:"Желание",date:"Дата"};
+  if (lastRecord && templateImage) {
+    renderCertificate(lastRecord);
+  }
+});
 
-function refreshConfig(){
-  $("configOutput").textContent="const DEFAULT_COORDS = "+JSON.stringify(coords,null,2)+";";
+buildSettings();
+
+function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
+  let lineY = y;
+
+  for (const paragraph of String(text).split("\n")) {
+    const words = paragraph.split(/\s+/);
+    let line = "";
+
+    for (const word of words) {
+      const candidate = line ? line + " " + word : word;
+
+      if (ctx.measureText(candidate).width > maxWidth && line) {
+        ctx.fillText(line, x, lineY, maxWidth);
+        lineY += lineHeight;
+        line = word;
+      } else {
+        line = candidate;
+      }
+    }
+
+    ctx.fillText(line, x, lineY, maxWidth);
+    lineY += lineHeight;
+  }
 }
 
-function buildSliders(){
-  const container=$("sliders");
-  container.replaceChildren();
+function renderCertificate(record) {
+  if (!templateImage) {
+    throw new Error("Шаблон сертификата не загружен.");
+  }
 
-  for(const key of ["name","wish","date"]){
-    const section=document.createElement("div");
-    section.className="field";
+  const canvas = $("certificatePreview");
+  const ctx = canvas.getContext("2d");
 
-    const heading=document.createElement("strong");
-    heading.textContent=labels[key];
-    section.appendChild(heading);
+  canvas.width = templateImage.naturalWidth;
+  canvas.height = templateImage.naturalHeight;
 
-    for(const axis of ["x","y"]){
-      const label=document.createElement("label");
-      const range=document.createElement("input");
+  ctx.drawImage(templateImage, 0, 0);
 
-      label.className="small";
-      label.textContent=`${axis.toUpperCase()}: ${coords[key][axis]}%`;
+  ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.shadowColor = "rgba(0,0,0,.8)";
+  ctx.shadowBlur = 4;
 
-      range.type="range";
-      range.min=0;
-      range.max=100;
-      range.step=.5;
-      range.value=coords[key][axis];
+  const size = Number(settings.fontSize) || 36;
 
-      range.addEventListener("input",()=>{
-        coords[key][axis]=Number(range.value);
-        label.textContent=`${axis.toUpperCase()}: ${range.value}%`;
-        storage.set("mars_coords",coords);
-        refreshConfig();
-        if($("certificate").open) drawCertificate();
+  ctx.font = `bold ${size}px Georgia, serif`;
+
+  ctx.fillText(
+    record.name,
+    Number(settings.nameX),
+    Number(settings.nameY),
+    canvas.width * .85
+  );
+
+  ctx.font = `${Math.round(size * .75)}px Georgia, serif`;
+
+  drawWrappedText(
+    ctx,
+    record.wish,
+    Number(settings.wishX),
+    Number(settings.wishY),
+    canvas.width * .72,
+    Math.round(size * .95)
+  );
+
+  ctx.font = `bold ${Math.round(size * .85)}px Georgia, serif`;
+
+  ctx.fillText(
+    money(record.amount),
+    Number(settings.amountX),
+    Number(settings.amountY)
+  );
+
+  ctx.fillText(
+    "Уровень " + record.level,
+    Number(settings.levelX),
+    Number(settings.levelY)
+  );
+
+  ctx.shadowBlur = 0;
+  currentCertificate = canvas;
+}
+
+$("downloadBtn").addEventListener("click", () => {
+  if (!currentCertificate) return;
+
+  try {
+    currentCertificate.toBlob(blob => {
+      if (!blob) {
+        setStatus("Не удалось создать PNG.", true);
+        return;
+      }
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = "mars-wishes-certificate.png";
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    }, "image/png");
+  } catch (error) {
+    console.error(error);
+    setStatus("Не удалось скачать сертификат.", true);
+  }
+});
+
+function savePendingPayment(value) {
+  try {
+    sessionStorage.setItem("marsPendingPayment", JSON.stringify(value));
+  } catch {}
+}
+
+function readPendingPayment() {
+  try {
+    return JSON.parse(sessionStorage.getItem("marsPendingPayment") || "null");
+  } catch {
+    return null;
+  }
+}
+
+function clearPendingPayment() {
+  try {
+    sessionStorage.removeItem("marsPendingPayment");
+  } catch {}
+}
+
+async function paymentRequest(url, options = {}) {
+  const response = await fetch(url, {
+    ...options,
+    cache: "no-store",
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    }
+  });
+
+  const type = response.headers.get("content-type") || "";
+
+  if (!type.includes("application/json")) {
+    throw new Error("Сервер оплаты ещё не подключён.");
+  }
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "Ошибка сервера оплаты.");
+  }
+
+  return data;
+}
+
+async function showPaidCertificate(record, payment) {
+  if (payment.status !== "succeeded" || payment.paid !== true) {
+    throw new Error("Платёж ещё не подтверждён.");
+  }
+
+  const paidAmount = Number(payment.amount);
+
+  if (!Number.isFinite(paidAmount) || paidAmount !== record.amount) {
+    throw new Error("Сумма платежа не совпадает.");
+  }
+
+  templateImage = await loadTemplate();
+
+  const countedKey = "marsCountedPayment_" + payment.id;
+  const alreadyCounted = readStore(countedKey, false);
+
+  const newTotal = alreadyCounted
+    ? total
+    : total + paidAmount;
+
+  const certificateRecord = {
+    ...record,
+    level: getLevel(newTotal)
+  };
+
+  renderCertificate(certificateRecord);
+
+  if (!alreadyCounted) {
+    total = newTotal;
+    writeStore("marsTotal", total);
+    writeStore(countedKey, true);
+  }
+
+  lastRecord = certificateRecord;
+
+  updateProgress();
+  clearPendingPayment();
+
+  $("checkPaymentBtn").hidden = true;
+  $("certificatePanel").hidden = false;
+
+  setStatus("Оплата подтверждена. Сертификат готов!");
+
+  $("certificatePanel").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+
+  try {
+    tg?.HapticFeedback?.notificationOccurred("success");
+  } catch {}
+}
+
+$("wishForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const record = {
+    name: $("personName").value.trim(),
+    wish: $("wish").value.trim(),
+    email: $("email").value.trim(),
+    amount: Number($("customAmount").value)
+  };
+
+  if (!record.name || !record.wish || !record.email) {
+    setStatus("Заполни имя, желание и email.", true);
+    return;
+  }
+
+  if (!$("consent").checked) {
+    setStatus("Необходимо согласие с офертой и политикой.", true);
+    return;
+  }
+
+  if (!Number.isInteger(record.amount) ||
+      record.amount < 500 ||
+      record.amount > 1000000) {
+    setStatus("Укажи целую сумму от 500 до 1 000 000 ₽.", true);
+    return;
+  }
+
+  $("submitBtn").disabled = true;
+  setStatus("Проверяем шаблон сертификата…");
+
+  try {
+    templateImage = await loadTemplate();
+
+    setStatus("Создаём платёж в ЮKassa…");
+
+    const payment = await paymentRequest("/api/create-payment", {
+      method: "POST",
+      body: JSON.stringify({
+        amount: record.amount,
+        email: record.email,
+        returnUrl: location.origin + location.pathname
+      })
+    });
+
+    if (!payment.id || !payment.confirmationUrl) {
+      throw new Error("Сервер не вернул ссылку на оплату.");
+    }
+
+    const paymentUrl = new URL(payment.confirmationUrl);
+
+    if (paymentUrl.protocol !== "https:" ||
+        !(paymentUrl.hostname === "yookassa.ru" ||
+          paymentUrl.hostname.endsWith(".yookassa.ru"))) {
+      throw new Error("Некорректная ссылка на оплату.");
+    }
+
+    savePendingPayment({
+      id: payment.id,
+      record
+    });
+
+    $("checkPaymentBtn").hidden = false;
+
+    setStatus("После оплаты вернись в приложение и проверь платёж.");
+
+    if (tg?.openLink) {
+      tg.openLink(paymentUrl.href);
+    } else {
+      location.assign(paymentUrl.href);
+    }
+  } catch (error) {
+    console.error(error);
+    setStatus(error.message || "Не удалось создать платёж.", true);
+  } finally {
+    $("submitBtn").disabled = false;
+  }
+});
+
+async function checkPendingPayment() {
+  const pending = readPendingPayment();
+
+  if (!pending?.id || !pending?.record) {
+    return;
+  }
+
+  $("checkPaymentBtn").hidden = false;
+  $("checkPaymentBtn").disabled = true;
+
+  setStatus("Проверяем статус платежа…");
+
+  try {
+    const payment = await paymentRequest(
+      "/api/payment-status?id=" + encodeURIComponent(pending.id)
+    );
+
+    if (payment.id !== pending.id) {
+      throw new Error("Не удалось сопоставить платёж.");
+    }
+
+    if (payment.status === "succeeded" && payment.paid === true) {
+      await showPaidCertificate(pending.record, payment);
+    } else if (payment.status === "canceled") {
+      clearPendingPayment();
+      $("checkPaymentBtn").hidden = true;
+      setStatus("Платёж отменён.", true);
+    } else {
+      setStatus("Оплата пока не подтверждена. Проверь статус чуть позже.");
+    }
+  } catch (error) {
+    console.error(error);
+    setStatus(error.message || "Не удалось проверить оплату.", true);
+  } finally {
+    $("checkPaymentBtn").disabled = false;
+  }
+}
+
+$("checkPaymentBtn").addEventListener("click", checkPendingPayment);
+
+if (readPendingPayment()) {
+  checkPendingPayment();
+}
+
+function initMars() {
+  if (!window.THREE) {
+    return;
+  }
+
+  const stage = $("planetStage");
+  const canvas = $("marsCanvas");
+
+  try {
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(42, 1, .1, 100);
+    camera.position.set(0, 0, 5.4);
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: true
+    });
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setClearColor(0x000000, 0);
+
+    const textureCanvas = document.createElement("canvas");
+    textureCanvas.width = 2048;
+    textureCanvas.height = 1024;
+
+    const ctx = textureCanvas.getContext("2d");
+
+    let seed = 427;
+
+    function random() {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+
+    ctx.fillStyle = "#bd4a23";
+    ctx.fillRect(0, 0, 2048, 1024);
+
+    const shades = [
+      "rgba(87,25,12,.18)",
+      "rgba(246,132,65,.20)",
+      "rgba(143,41,17,.22)",
+      "rgba(225,88,35,.22)",
+      "rgba(110,36,20,.18)",
+      "rgba(255,169,92,.12)"
+    ];
+
+    for (let i = 0; i < 12000; i++) {
+      const x = random() * 2048;
+      const y = random() * 1024;
+      const radius = 2 + random() * 42;
+
+      ctx.fillStyle = shades[i % shades.length];
+
+      ctx.beginPath();
+      ctx.ellipse(
+        x, y,
+        radius,
+        radius * (.3 + random() * .6),
+        random() * Math.PI,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+    }
+
+    for (let i = 0; i < 550; i++) {
+      const x = random() * 2048;
+      const y = random() * 1024;
+      const radius = 2 + random() * 15;
+
+      ctx.strokeStyle = "rgba(77,25,13,.23)";
+      ctx.lineWidth = 1 + random() * 2;
+
+      ctx.beginPath();
+      ctx.ellipse(
+        x, y, radius, radius * .72,
+        0, 0, Math.PI * 2
+      );
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(255,161,86,.22)";
+      ctx.beginPath();
+      ctx.ellipse(
+        x, y + 1, radius, radius * .72,
+        0, 0, Math.PI
+      );
+      ctx.stroke();
+    }
+
+    const texture = new THREE.CanvasTexture(textureCanvas);
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+    const planet = new THREE.Mesh(
+      new THREE.SphereGeometry(1.18, 96, 64),
+      new THREE.MeshStandardMaterial({
+        map: texture,
+        roughness: .96,
+        metalness: .01
+      })
+    );
+
+    planet.rotation.z = -.16;
+    planet.rotation.y = .4;
+
+    scene.add(planet);
+
+    scene.add(new THREE.AmbientLight(0xffa17b, .8));
+
+    const key = new THREE.DirectionalLight(0xffd2a0, 2.1);
+    key.position.set(-3, 3, 5);
+    scene.add(key);
+
+    const rim = new THREE.DirectionalLight(0xff5026, 1.6);
+    rim.position.set(3, 0, -2);
+    scene.add(rim);
+
+    const atmosphere = new THREE.Mesh(
+      new THREE.SphereGeometry(1.205, 64, 48),
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        vertexShader: `
+          varying vec3 vNormal;
+          varying vec3 vPosition;
+
+          void main() {
+            vNormal = normalize(normalMatrix * normal);
+            vec4 p = modelViewMatrix * vec4(position, 1.0);
+            vPosition = p.xyz;
+            gl_Position = projectionMatrix * p;
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vNormal;
+          varying vec3 vPosition;
+
+          void main() {
+            float f = pow(
+              1.0 - max(
+                dot(normalize(vNormal), normalize(-vPosition)),
+                0.0
+              ),
+              3.0
+            );
+
+            gl_FragColor = vec4(1.0, 0.23, 0.07, f * 0.55);
+          }
+        `
+      })
+    );
+
+    scene.add(atmosphere);
+
+    const orbitGroup = new THREE.Group();
+    orbitGroup.rotation.z = .29;
+    orbitGroup.rotation.x = .27;
+
+    scene.add(orbitGroup);
+
+    const orbitRadius = 1.93;
+
+    function orbitPoint(angle, radius = orbitRadius) {
+      return new THREE.Vector3(
+        Math.cos(angle) * radius,
+        Math.sin(angle) * radius * .31,
+        Math.sin(angle) * radius * .52
+      );
+    }
+
+    function makeOrbit(radius, opacity) {
+      const points = [];
+
+      for (let i = 0; i <= 256; i++) {
+        points.push(orbitPoint(i / 256 * Math.PI * 2, radius));
+      }
+
+      const geometry = new THREE.BufferGeometry().setFromPoints(points);
+
+      const material = new THREE.LineBasicMaterial({
+        color: 0xf7b96d,
+        transparent: true,
+        opacity,
+        depthWrite: false
       });
 
-      section.append(label,range);
+      return new THREE.Line(geometry, material);
     }
-    container.appendChild(section);
+
+    orbitGroup.add(makeOrbit(orbitRadius, .62));
+    orbitGroup.add(makeOrbit(orbitRadius + .07, .28));
+
+    const particleCount = 90;
+    const particles = [];
+    const positions = new Float32Array(particleCount * 3);
+    const colors = new Float32Array(particleCount * 3);
+
+    for (let i = 0; i < particleCount; i++) {
+      particles.push({
+        angle: random() * Math.PI * 2,
+        radius: orbitRadius + (random() - .5) * .16,
+        speed: .025 + random() * .055
+      });
+
+      const brightness = .55 + random() * .45;
+
+      colors[i * 3] = brightness;
+      colors[i * 3 + 1] = brightness * .65;
+      colors[i * 3 + 2] = brightness * .29;
+    }
+
+    const particleGeometry = new THREE.BufferGeometry();
+
+    particleGeometry.setAttribute(
+      "position",
+      new THREE.BufferAttribute(positions, 3)
+    );
+
+    particleGeometry.setAttribute(
+      "color",
+      new THREE.BufferAttribute(colors, 3)
+    );
+
+    const particleCanvas = document.createElement("canvas");
+    particleCanvas.width = 64;
+    particleCanvas.height = 64;
+
+    const pctx = particleCanvas.getContext("2d");
+    const gradient = pctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+
+    gradient.addColorStop(0, "rgba(255,255,235,1)");
+    gradient.addColorStop(.2, "rgba(255,211,145,.9)");
+    gradient.addColorStop(.55, "rgba(255,160,75,.35)");
+    gradient.addColorStop(1, "rgba(255,120,30,0)");
+
+    pctx.fillStyle = gradient;
+    pctx.fillRect(0, 0, 64, 64);
+
+    const particleTexture = new THREE.CanvasTexture(particleCanvas);
+
+    const particleMaterial = new THREE.PointsMaterial({
+      size: .075,
+      map: particleTexture,
+      vertexColors: true,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      opacity: .9
+    });
+
+    const particleSystem = new THREE.Points(
+      particleGeometry,
+      particleMaterial
+    );
+
+    orbitGroup.add(particleSystem);
+
+    function updateParticles(time) {
+      for (let i = 0; i < particleCount; i++) {
+        const p = particles[i];
+        const point = orbitPoint(p.angle + time * p.speed, p.radius);
+
+        positions[i * 3] = point.x;
+        positions[i * 3 + 1] = point.y;
+        positions[i * 3 + 2] = point.z;
+      }
+
+      particleGeometry.attributes.position.needsUpdate = true;
+    }
+
+    function resize() {
+      const width = stage.clientWidth;
+      const height = stage.clientHeight;
+
+      if (!width || !height) return;
+
+      camera.aspect = width / height;
+
+      if (camera.aspect < 1.4) {
+        camera.position.z = 5.4 * 1.4 / camera.aspect;
+      } else {
+        camera.position.z = 5.4;
+      }
+
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height, false);
+      renderer.render(scene, camera);
+    }
+
+    resize();
+
+    window.addEventListener("resize", resize);
+
+    if (window.ResizeObserver) {
+      new ResizeObserver(resize).observe(stage);
+    }
+
+    $("planetFallback").hidden = true;
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    let previous = 0;
+    let elapsed = 0;
+
+    function animate(time) {
+      requestAnimationFrame(animate);
+
+      if (!previous) previous = time;
+
+      const delta = Math.min((time - previous) / 1000, .05);
+      previous = time;
+
+      if (document.hidden) return;
+
+      if (!reducedMotion) {
+        elapsed += delta;
+        planet.rotation.y += delta * .12;
+      }
+
+      updateParticles(elapsed);
+      renderer.render(scene, camera);
+    }
+
+    requestAnimationFrame(animate);
+  } catch (error) {
+    console.warn("WebGL недоступен:", error);
+    $("planetFallback").hidden = false;
   }
-  refreshConfig();
 }
 
-$("settingsToggle").addEventListener("click",()=>{
-  $("settings").hidden=!$("settings").hidden;
-  $("settingsToggle").setAttribute("aria-expanded",String(!$("settings").hidden));
-  if(!$("settings").hidden) $("settings").scrollIntoView({behavior:"smooth"});
-});
-
-$("preview").addEventListener("click",async()=>{
-  currentName=getName();
-  currentWish=$("wish").value.trim()||"Пусть моё желание сбудется!";
-  currentDate=new Date().toLocaleDateString("ru-RU");
-  await showCertificate();
-});
-
-$("copyConfig").addEventListener("click",async()=>{
-  const text=$("configOutput").textContent;
-  try{
-    await navigator.clipboard.writeText(text);
-    $("copyConfig").textContent="Скопировано";
-    setTimeout(()=>$("copyConfig").textContent="Скопировать",1800);
-  }catch{
-    const range=document.createRange();
-    range.selectNodeContents($("configOutput"));
-    const selection=window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
-    alert("Координаты выделены. Скопируйте их вручную.");
-  }
-});
-
-$("resetConfig").addEventListener("click",()=>{
-  coords=structuredClone(DEFAULT_COORDS);
-  storage.set("mars_coords",coords);
-  buildSliders();
-});
-
-/* ===== ЗАПУСК ===== */
-
-buildSliders();
-updateRank();
-updateGlow();
-validate();
-initPlanet();
-initDust();
-
+initMars();
 </script>
 </body>
 </html>
